@@ -1,10 +1,10 @@
 <div align="center">
 
-# 圣诞奇境 · 3D Christmas Tree
+# Xứ sở Giáng sinh · 3D Christmas Tree
 
-**致你的圣诞来信 · A Christmas Letter to You**
+**Thư Giáng sinh gửi bạn · A Christmas Letter to You**
 
-一座可以走进去的电影级 3D 圣诞奇境：12 米圣诞树、24 米冰晶宫殿、6 大终极秘术、4 条雪橇航线、5 种圣诞树换装、12 种手势魔法，以及一支 75 秒宣传片。纯 Web 实时渲染（Three.js + Vite），**无需 Unreal Engine**。
+Mở thư rồi chọn **Cùng mình bước vào** để xem Đêm hội 3D.
 
 ![Three.js](https://img.shields.io/badge/Three.js-r180-black)
 ![Vite](https://img.shields.io/badge/Vite-7-646CFF)
@@ -13,275 +13,229 @@
 ![MIT](https://img.shields.io/badge/license-MIT-green)
 ![Node](https://img.shields.io/badge/Node.js-20.19%2B-339933)
 
-[中文](#中文) · [English](#english)
+[Tiếng Việt](#tiếng-việt) · [English](#english)
 
-<sub>by <a href="https://github.com/oxomkbk">@oxomkbk</a> · <a href="https://human.rlybtd.com/31446.html">代码来源 / Code source</a></sub>
+<sub>by <a href="https://github.com/oxomkbk">@oxomkbk</a> · <a href="https://human.rlybtd.com/31446.html">Nguồn mã / Code source</a></sub>
 
 </div>
 
 <p align="center">
-  <a href="screenshot/01-wonderland-panorama.jpg"><img src="screenshot/01-wonderland-panorama.jpg" alt="圣诞奇境全景 / Christmas Wonderland panorama" width="100%"></a>
+  <a href="screenshot/01-wonderland-panorama.jpg"><img src="screenshot/01-wonderland-panorama.jpg" alt="Toàn cảnh xứ sở Giáng sinh / Christmas Wonderland panorama" width="100%"></a>
 </p>
 
-<p align="center"><sub><b>奇境全景</b> — 圣诞树、冰晶宫殿、极光摩天轮与旋转木马<br>Wonderland Panorama — the tree, ice palace, Aurora Ferris wheel and carousel</sub></p>
+<p align="center"><sub><b>Toàn cảnh</b> — Cây thông, cung điện băng, vòng quay và đu quay ngựa gỗ<br>Wonderland Panorama — the tree, ice palace, Aurora Ferris wheel and carousel</sub></p>
 
 ---
+# Tiếng Việt
 
-# 中文
+> Mở lá thư từ Bắc Cực và ngắm đèn trời bay lên giữa đêm tuyết.
 
-> 这不是一段预渲染视频，而是一封可以走进去的圣诞来信。
-> 现在它有了 6 大终极秘术、可驾驶的圣诞雪橇、5 种树装与一整个冬日庆典；灯光、极光、落雪、礼花、照片与手势仍在浏览器里实时计算。
+## Đêm hội tự động
 
-## ✨ 亮点
+Bản mặc định chỉ hiển thị lá thư, trình diễn và lời chúc cuối. Lời tiếng Anh hiện theo giọng hát ở cạnh dưới màn hình. Lời chúc xuất hiện khi bài hát kết thúc. Nếu thay bài nhạc, hãy cập nhật lời và mốc thời gian trong `src/lyrics.js`. Bản nhạc hiện tại dài 90 giây. Từ giây 44,5, các ngôi sao gom nhẹ vào giữa. Đúng chữ “So” ở giây 47,5, trái tim hồng bung ra trong 0,25 giây, sáng thêm một nhịp ở giây 61,3 rồi tan vào tháp ánh sáng từ giây 71 đến 73. Ảnh mẫu, camera và phím tắt tương tác đều tắt.
 
-- **电影级实时奇境** — 12 米圣诞树、24 米冰晶宫殿、14 米极光摩天轮、旋转木马、极地列车、北欧集市、雪人一家、镜面冰湖、热气球与极地小动物；4,400 颗星、极光幕帘、圣诞雪橇、流星与萤火虫共同构成整座冬夜世界。
-- **6 大终极秘术** — 五行天降 / 冰封王座 / 星陨天穹 / 炎羽凤凰 / 银河星轨 / 心之誓约。每个秘术都有独立的法阵、天空、屏幕转场与全屏冲击波、世界级布景、照片墙和烟花编排。
-- **圣诞雪橇 · 4 条航线** — 星树之旅、环游全景、游乐园、星空相册。五头驯鹿拉着雪橇穿越树冠、爱心墙、摩天轮与极光夜空，可加速、投递礼物、切换视角。
-- **5 种圣诞树换装** — 经典翡翠、冰晶银霜、鎏金华彩、樱粉甜心、极光幻彩；支持自动轮换，整棵树的针叶、灯串与挂饰实时重新着色。
-- **冬日庆典生命层** — 极光星鲸母子、篝火旁的姜饼人舞团、互掷雪球的精灵、绕树升空的双彗星，以及镜面冰湖上不断扩散的光涟漪。
-- **12 种手势魔法** — 基于 MediaPipe 的本地手部识别：张掌星河旋涡、握拳万星归树、捏合摘星、移掌指挥风雪、剪刀手展开画廊、三指放天灯、合十拼出星辰爱心；还支持「握拳画 2 圈 → 张开五指」施放终极秘术。视频不上传，全部在本地运行。
-- **3D 照片叙事** — 把自己的照片挂上树：3D 弧形悬浮相框、玫瑰金心形照片墙、高清查看器、自动放映与明信片下载；每个终极秘术还会用不同方式展示照片（冰镜、星图、金焰、星系、花窗）。
-- **圣诞来信 + 心愿天灯 + 五份礼物** — 火漆信封开场，2D 雪尘、流星与视差粒子铺满首屏；写下一句心愿后化作天灯升空；在场景里寻找 5 份礼物，点亮完整的圣诞任务。
-- **开放世界探索** — 按 `F` 进入自由探索：`WASD` 移动、`Shift` 冲刺、`Space` 跳跃、右键瞄准；极光霜刃、皇家雪炮、极光星杖、盛典礼花炮 4 种装备，带雷达、连击与地标互动。
-- **烟花与指针魔法** — 点击夜空绽放礼花，长按画布蓄力星尘；1,600 粒子极光星尘涡流、星座连线、8 颗流星、10 根冰晶光柱与 420 只萤火虫。
-- **电影级后期与性能** — 4× MSAA、Bloom、宽银幕变形拉丝、丁达尔光束、色差、暗角、胶片颗粒与抖动去色带；新增秘术专用 `SpellScreenPass`、运行时静态合批与像素级细节剔除，显著降低绘制调用。
-- **UE5 级资产管线** — 支持把本地 `.glb` / `.gltf` / `.hdr` 直接拖进画面，自动归一化尺寸、接入 PBR 反射、PMREM 环境光与骨骼动画；也可以写进 `public/assets/manifest.json` 开机加载。
-- **声音与分享** — WebAudio 程序化圣诞音乐、环境声与交互音效；奇境中枢（`Tab`）内置实时 FPS 曲线、绘制次数与一键画质换档；支持收藏当前场景为明信片与局域网分享。
+Đặt đoạn nhạc đã cắt vào `public/audio/christmas-tree.mp3` hoặc `public/audio/christmas-tree.m4a` rồi khởi động lại Vite hoặc build lại. MP3 được ưu tiên nếu có cả hai tệp. Đêm hội chạy theo thời lượng nhạc, hoặc trong 60 giây nếu chưa có tệp. Chuyển thẻ sẽ tạm dừng trình diễn. Chọn **Xem lại** để phát lại từ đầu.
 
-## 📸 截图
+Để khôi phục bản tương tác, bỏ lớp `viewer-only` khỏi thẻ `body` trong `index.html`. Các ảnh chụp và hướng dẫn tính năng nâng cao bên dưới dành cho bản tương tác.
 
-<p align="center"><sub>实机截图，包含界面（约 1900×940）。<br>Captured from the running app, including the UI.</sub></p>
+## ✨ Khám phá xứ sở Giáng sinh
+
+- Cây thông cao 12 m giữa cung điện băng cao 24 m, vòng quay cực quang 14 m, đu quay ngựa gỗ, tàu Bắc Cực, chợ mùa đông, hồ băng và khinh khí cầu. Trên trời có 4.400 ngôi sao, cực quang và xe trượt tuyết.
+- Tìm năm món quà dưới gốc cây, thắp đèn ước nguyện và xem sáu màn phép thuật. Mỗi phép có vòng phép, bầu trời, góc máy, hiệu ứng chuyển cảnh, tường ảnh và pháo hoa riêng.
+- Đưa ảnh của bạn lên cây thông, xem khung ảnh nổi hoặc trái tim vàng hồng, trình chiếu ảnh và tải bưu thiếp.
+- Chọn một trong năm màu cây thông hoặc bật tự đổi giữa ngọc lục bảo, sương bạc, ánh vàng, hồng đào và đa sắc.
+- Ngắm cá voi mẹ và con bơi trong cực quang, sáu người bánh gừng nhảy quanh lửa trại, hai tinh linh ném tuyết, cặp sao chổi xoắn quanh cây và ánh sáng lan trên hồ.
+- Chạm trời đêm để bắn pháo hoa hoặc nhấn giữ để gom bụi sao. Cảnh có 1.600 hạt bụi sao, tám sao băng, mười cột sáng và 420 đom đóm.
+- Nhấn `Tab` để mở trung tâm điều khiển, xem biểu đồ FPS, số lượt vẽ, đổi chất lượng, bật nhạc, lưu bưu thiếp và chọn đường bay.
+
+## 📸 Ảnh chụp màn hình
 
 <table>
   <tr>
     <td width="50%">
-      <a href="screenshot/02-aurora-plaza.jpg"><img src="screenshot/02-aurora-plaza.jpg" alt="极光广场" width="100%"></a>
-      <br><sub><b>极光广场</b> — 雪人、胡桃夹子与冬日集市<br>Aurora Plaza — snowmen, nutcracker and the winter market</sub>
+      <a href="screenshot/02-aurora-plaza.jpg"><img src="screenshot/02-aurora-plaza.jpg" alt="Quảng trường cực quang" width="100%"></a>
+      <br><sub><b>Quảng trường cực quang</b> — Người tuyết, lính chì kẹp hạt dẻ và chợ mùa đông<br>Aurora Plaza — snowmen, nutcracker and the winter market</sub>
     </td>
     <td width="50%">
-      <a href="screenshot/03-heart-photo-wall.jpg"><img src="screenshot/03-heart-photo-wall.jpg" alt="3D 照片爱心墙" width="100%"></a>
-      <br><sub><b>3D 照片爱心墙</b> — 珍藏照片化作玫瑰金立体爱心<br>Heart Photo Wall — memories in a rose-gold 3D heart</sub>
+      <a href="screenshot/03-heart-photo-wall.jpg"><img src="screenshot/03-heart-photo-wall.jpg" alt="3D Trái tim ảnh" width="100%"></a>
+      <br><sub><b>3D Trái tim ảnh</b> — Ảnh kỷ niệm kết thành trái tim vàng hồng<br>Heart Photo Wall — memories in a rose-gold 3D heart</sub>
     </td>
   </tr>
   <tr>
     <td width="50%">
-      <a href="screenshot/04-floating-gallery.jpg"><img src="screenshot/04-floating-gallery.jpg" alt="悬浮相框" width="100%"></a>
-      <br><sub><b>悬浮相框</b> — 点击照片，高清查看与切换<br>Floating Photo Frame — open any memory in high resolution</sub>
+      <a href="screenshot/04-floating-gallery.jpg"><img src="screenshot/04-floating-gallery.jpg" alt="Khung ảnh nổi" width="100%"></a>
+      <br><sub><b>Khung ảnh nổi</b> — Chạm để phóng to và đổi ảnh<br>Floating Photo Frame — open any memory in high resolution</sub>
     </td>
     <td width="50%">
-      <a href="screenshot/05-christmas-letter.jpg"><img src="screenshot/05-christmas-letter.jpg" alt="圣诞来信" width="100%"></a>
-      <br><sub><b>圣诞来信</b> — 拆开火漆信封，走进奇境<br>A Christmas Letter — break the wax seal and step inside</sub>
+      <a href="screenshot/05-christmas-letter.jpg"><img src="screenshot/05-christmas-letter.jpg" alt="Thư Giáng sinh" width="100%"></a>
+      <br><sub><b>Thư Giáng sinh</b> — Chạm dấu sáp để mở thư<br>A Christmas Letter — break the wax seal and step inside</sub>
     </td>
   </tr>
 </table>
 
-## 🎬 宣传片
 
-<p align="center">
-  <a href="promo/christmas-wonderland-2026.mp4"><img src="promo/poster.jpg" alt="《圣诞奇境》宣传片" width="100%"></a>
-</p>
+## 🎬 Video giới thiệu
 
-<p align="center"><sub>75 秒 · 1024×576 · 60 FPS · 约 24 MB · 点击封面观看 / Click the cover to watch</sub></p>
+[![Xem video giới thiệu](promo/poster.jpg)](promo/christmas-wonderland-2026.mp4)
 
-[▶ 观看 / 下载宣传片 MP4](promo/christmas-wonderland-2026.mp4)
+[▶ Xem hoặc tải video MP4](promo/christmas-wonderland-2026.mp4) · 75 giây · 1024×576 · 60 FPS · khoảng 24 MB
 
-## 🚀 快速开始
+## 🚀 Chạy dự án
 
-环境：**Node.js 20.19+**（建议 22 LTS），支持 **WebGL2** 的现代浏览器。摄像头手势需要 `localhost` 或 HTTPS 安全上下文。
+Dùng **Node.js 20.19+** và trình duyệt hỗ trợ **WebGL2**. Tính năng camera cần `localhost` hoặc HTTPS.
 
 ```bash
 git clone https://github.com/oxomkbk/3D-Christmas-Tree.git
 cd 3D-Christmas-Tree
-npm install
+npm ci
 npm run dev
 ```
 
-打开 <http://localhost:5173/>。首次进入：点击火漆印拆信 → 写下心愿 → 「启幕冬夜奇境」。
+Nếu đã có mã nguồn, chỉ cần chạy hai lệnh cuối trong thư mục dự án. Mở <http://localhost:5173/>, chạm dấu sáp rồi chọn **Cùng mình bước vào**.
 
-构建与预览：
+Để tạo và xem thử bản triển khai, chạy `npm run build` rồi `npm run preview`.
 
-```bash
-npm run build
-npm run preview
-```
+### Truy cập qua mạng LAN
 
-局域网访问：
+- Trên Windows, `khoi-dong-lan-Windows-admin.bat` chạy với quyền quản trị sẽ mở cổng TCP 5173 và 4173 trên tường lửa. Quy tắc vẫn tồn tại sau khi tắt ứng dụng.
+- Trên macOS hoặc Linux, dùng `bash start-lan.sh`.
+- Trên điện thoại hoặc máy tính bảng cùng mạng, mở `http://<IP-LAN-của-máy>:5173/`. Trình duyệt có thể chặn camera khi dùng HTTP qua LAN.
 
-- Windows：右键以管理员身份运行 **`开启局域网访问-Windows管理员运行.bat`**（自动放行 5173 / 4173 端口）。
-- macOS / Linux：运行 **`./start-lan.sh`**。
-- 手机 / 平板通过 `http://<电脑局域网 IP>:5173/` 访问；摄像头手势在普通 HTTP 局域网下可能被浏览器禁用，这是浏览器的安全限制。
+## 🎮 Điều khiển
 
-## 🎮 操作
+| Thao tác | Phím |
+| --- | --- |
+| Trung tâm điều khiển | `Tab` |
+| Thi triển phép đã chọn | `X` |
+| Cất cánh hoặc hạ cánh | `R` |
+| Khi bay | `1`–`4` đổi tuyến · `Shift` tăng tốc · `Space` thả quà · `V` đổi góc nhìn · `G` album · `Esc` hạ cánh |
+| Xoay và thu phóng | Kéo chuột và cuộn |
+| Tường ảnh trái tim | `L` |
+| Thả đèn | `W` |
+| Album mùa đông | `G` |
+| Nhạc Giáng sinh | `B` |
+| Đặt lại toàn cảnh | `0` |
+| Xem phim | `H` |
+| Bảng cử chỉ | `Space` |
+| Khám phá | `F` |
 
-| 操作 | 按键 / 输入 |
-| :--- | :--- |
-| 奇境中枢（工具 / 寻礼 / 帧率 / 雪橇 / 秘术 / 树装） | `Tab` |
-| 施放当前秘术 | `X`（或握拳画 2 圈 → 张开五指） |
-| 圣诞雪橇起飞 / 降落 | `R` |
-| 雪橇飞行中 | `1`–`4` 切换航线 · `Shift` 加速 · `Space` 投礼物 · `V` 切换视角 · `G` 相册 · `Esc` 降落 |
-| 环绕 / 推拉 | 左键拖拽 · 滚轮 |
-| 基础魔法 01–06 / 进阶魔法 07–10 | `1`–`6` / `7`–`0` |
-| 切换氛围 | `M` |
-| 3D 照片爱心墙 | `L` |
-| 星辰爱心祈福 | `P` |
-| 许愿放灯 | `W` |
-| 冬日摄影集 | `G` |
-| 圣诞音乐 | `B` |
-| 重置全景 | `0` |
-| 沉浸观影 | `H` |
-| 魔法手势面板 | `Space` |
-| 开放探索模式 | `F` |
+Khi khám phá, dùng `WASD` di chuyển, `Shift` chạy, `Space` nhảy, chuột phải ngắm, chuột trái hoặc `J` tấn công, `Q` mở vòng trang bị, `1`–`4` đổi trang bị, `E` tương tác và `Esc` hoặc `F` để thoát.
 
-**开放探索模式**：`WASD` 移动 · `Shift` 冲刺 · `Space` 跳跃 · 右键瞄准 · 左键 / `J` 攻击 · `Q` 装备轮盘 · `1`–`4` 切换武器 · `E` 与地标互动 · `Esc` / `F` 返回全景。
+Trong phòng ảnh, dùng `←` và `→` để chuyển ảnh, `Enter` để phóng to và `Esc` để trở về.
 
-**悬浮画廊 / 摄影集**：`←` `→` 切换照片 · `Enter` 打开高清大图 · `Esc` 返回全景。
+## 🔮 Sáu phép thuật
 
-## 🔮 六大秘术
+Chọn phép trong trung tâm rồi nhấn `X`, hoặc nắm tay vẽ hai vòng và xòe năm ngón.
 
-在奇境中枢（`Tab`）选择秘术，按 `X` 施放；也可以握拳在空中画两圈，再张开五指。
+| Phép | Hiệu ứng |
+| --- | --- |
+| Ngũ hành giáng thế | Vòng phép rộng khoảng 64 m hạ dần, năm rồng bay quanh cột sáng và sao kết thành chữ. |
+| Ngai vàng băng giá | Vương miện băng trồi lên giữa bão tuyết, từng ô gương băng nứt ra để lộ ảnh. |
+| Mưa sao giữa trời | Sao băng nở hoa trên tuyết, ảnh rơi xuống thành bản đồ sao bên xe trượt tuyết. |
+| Phượng hoàng lửa thiêng | Phượng hoàng dang cánh trên cây, lông vũ rực lửa và bướm vàng bay qua tán lá. |
+| Quỹ đạo ngân hà | Thiên hà xoắn ốc và các hành tinh có vành xoay trên thung lũng tuyết. |
+| Lời thề tình yêu | Bụi sao kết thành trái tim đang đập, cánh hồng rơi và ruy băng gói cây thành món quà. |
 
-| 秘术 | 核心场景 | 签名演出 |
-| :--- | :--- | :--- |
-| **五行天降** | 五行法阵、五龙盘旋、万星化字 | 约 64 米巨型法阵逐层降临，光柱贯树 |
-| **冰封王座** | 暴雪漩涡、冰晶王冠、冰镜照片 | 整片山谷冻结成钻石星尘，冰镜逐格裂开 |
-| **星陨天穹** | 流星暴雨、星图照片、星座雪橇 | 每颗流星落地绽放，照片从星空坠入星图 |
-| **炎羽凤凰** | 火凤凰、金焰绶带、金蝶 | 巨凤展翼，火羽与金蝶掠过树冠 |
-| **银河星轨** | 螺旋星系、环行星、星河环 | 银河在雪谷上空诞生并缓慢旋转 |
-| **心之誓约** | 心跳爱心、玫瑰花瓣、礼物缎带 | 星尘聚成心跳，缎带把整棵树系成礼物 |
+## 🛷 Đường bay
 
-> 每个秘术还会改变屏幕入场转场、施法镜头与全图冲击波，并用自己的方式重排照片墙与礼花终章。
+Năm chú tuần lộc kéo xe qua vòng sao. Bạn có thể thả quà và chuyển giữa góc lái, góc bám theo hoặc góc quay điện ảnh.
 
-## 🛷 雪橇航线
+1. **Cây sao** bay xoắn hai vòng quanh cây và xuyên qua trái tim ảnh.
+2. **Toàn cảnh** đi từ cây qua đu quay, tháp chuông, phòng ảnh, vòng quay và chợ.
+3. **Công viên** bay theo hình số tám quanh vòng quay và ngựa gỗ.
+4. **Album sao** bay giữa những tấm ảnh dưới cực quang.
 
-| 航线 | 路线 |
-| :--- | :--- |
-| **1 · 星树之旅** | 绕树双螺旋，穿过照片爱心墙 |
-| **2 · 环游全景** | 圣诞树 → 旋转木马 → 钟楼 → 空中画廊 → 摩天轮 → 集市 |
-| **3 · 游乐园** | 摩天轮与旋转木马的八字环游 |
-| **4 · 星空相册** | 极光高空环线，沿途悬浮照片 |
+## 🖐️ Mười hai cử chỉ
 
-雪橇由五头驯鹿牵引，途中可以收集星环、向地面投递礼物，并在座位 / 追尾 / 电影视角之间切换。
+MediaPipe xử lý hình camera và điểm khớp tay trong trình duyệt trên máy.
 
-## 🎄 树装与冬日庆典
+| Cử chỉ | Hiệu ứng | Phím |
+| --- | --- | --- |
+| Xòe bàn tay | Cây hóa thành ngân hà ba nhánh | `1` |
+| Nắm tay | Sao tụ về cây | `2` |
+| Chụm ngón | Kéo pha lê nổi | `3` |
+| Rê bàn tay | Dẫn gió, tuyết và cực quang | `4` |
+| Xòe hai tay | Pháo hoa và cực quang | `5` |
+| Giữ tay xòe hoặc chạm đúp | Tuyết múa dưới trăng | `6` |
+| Giơ ngón trỏ | Xoay góc nhìn | `7` |
+| Giơ chữ V | Mở phòng ảnh nổi | `8` |
+| Giơ ba ngón | Dựng tháp xoắn kép và thả đèn | `9` |
+| Dấu rock | Đèn nhảy theo nhạc, tàu tăng tốc | `0` |
+| Dấu OK | Chọn một trong bốn kiểu ánh sáng | `M` |
+| Chắp tay | 3.600 ngôi sao tạo thành trái tim | `P` |
 
-- **5 种树装**：经典翡翠、冰晶银霜、鎏金华彩、樱粉甜心、极光幻彩，支持自动轮换。
-- **星鲸母子**：由极光凝成的巨鲸，带着幼鲸缓慢游过夜空。
-- **姜饼人舞团**：六块糖霜姜饼围着篝火跳圈。
-- **精灵雪仗**：两只精灵互相投掷弧线雪球。
-- **双彗星**：金 / 冰双螺旋绕树升空，在星尖炸开。
-- **镜湖涟漪**：光波从湖心一圈圈推向岸边。
+## Công nghệ và cấu trúc dự án
 
-## 🖐️ 12 种手势魔法
+Ứng dụng tĩnh dùng Three.js r180, WebGL2, GLSL, Vite 7, MediaPipe và WebAudio. Các hiệu ứng hậu kỳ gồm MSAA, quầng sáng, tia sáng, quang sai, tối góc và hạt phim. Ứng dụng gộp lưới tĩnh, bỏ qua chi tiết nhỏ theo kích thước hiển thị và tự điều chỉnh độ phân giải.
 
-| 手势 | 效果 | 按键 |
-| :--- | :--- | :--- |
-| 张开手掌 | 星河旋涡：树体化作三臂旋转银河 | `1` |
-| 握紧拳头 | 万星归树：星辰回漩重塑圣诞树 | `2` |
-| 捏合 | 摘星入掌：牵引浮空水晶 | `3` |
-| 移动手掌 | 风之指挥：指挥雪浪、丝带与极光 | `4` |
-| 双掌 | 圣诞终章：礼花与极光盛典 | `5` |
-| 长按张掌 / 双击 | 月光雪舞 | `6` |
-| 食指 | 单指环绕：自由环绕全景 | `7` |
-| 剪刀手 | 悬浮画廊：3D 弧形相框 | `8` |
-| 三指 | 双螺旋塔：极光双螺旋与万愿天灯 | `9` |
-| 摇滚 | 极光派对：树灯律动、列车加速 | `0` |
-| OK | 时辰流转：切换四大氛围 | `M` |
-| 双手合十 | 星辰爱心：3,600 星辰拼成立体爱心 | `P` |
+| Tệp | Chức năng |
+| --- | --- |
+| `index.html` | Giao diện, thư, điều ước, album và bảng điều khiển |
+| `src/scene.js` | Máy quay, ánh sáng, chất lượng, đêm hội, phép và xe |
+| `src/tree.js` | Cây thông 12 m, dây đèn, biến hình và năm màu cây |
+| `src/tree-photos.js` | Khung ảnh nổi và trái tim ảnh |
+| `src/environment.js` | Hồ băng, tuyết, địa hình, sương mù và ánh sáng |
+| `src/sky-dome.js` | Cực quang, sao, ngân hà và xe trượt tuyết |
+| `src/sky-spectacle.js` | Bụi sao, chòm sao, sao băng, cột sáng và đom đóm |
+| `src/sky-mountain-decor.js` | Đèn dọc sống núi |
+| `src/world-grand-architecture.js` | Cung điện, đèn treo, đèn sen và hiệu ứng nhòe sáng |
+| `src/world-expansion.js` | Công viên, chợ, người tuyết, lửa trại và khinh khí cầu |
+| `src/world-landmarks.js` | Tàu và địa danh ven đường ray |
+| `src/world-fauna.js` | Cáo, chim cánh cụt, thỏ, tuần lộc và cú tuyết |
+| `src/winter-festival.js` | Cá voi, bánh gừng, tinh linh, sao chổi và gợn sóng |
+| `src/fireworks.js` | Pháo hoa, đuôi sao chổi và hạt nổ |
+| `src/five-elements-spell.js` | Trạng thái và ánh sáng của sáu phép |
+| `src/spell-modes.js` | Cấu hình phép, bầu trời, chữ, nguyên tố và góc nhìn |
+| `src/spell-circle.js` | Vòng phép 2048² |
+| `src/spell-world.js` | Cảnh nền từng phép |
+| `src/spell-screen.js` | Hiệu ứng chuyển cảnh và sóng xung kích |
+| `src/spell-gallery.js` | Tường ảnh cho từng phép |
+| `src/spell-flourish.js` | Tuyết, đèn trời, bướm, sao băng và đèn tim |
+| `src/spell-showpiece.js` | Bụi kim cương, xe, dải lửa, vòng sao và ruy băng |
+| `src/sleigh-ride.js` | Bốn tuyến xe, vòng sao và quà |
+| `src/magic-show.js` | Trạng thái của mười hai cử chỉ |
+| `src/gestures.js` | Nhận diện tay, cử chỉ và con trỏ |
+| `src/gallery.js` | Album, trình chiếu và tải bưu thiếp |
+| `src/open-world-player.js` | Nhân vật, góc nhìn và trang bị |
+| `src/cinematic-post.js` | Hậu kỳ điện ảnh |
+| `src/letter-fx.js` | Tuyết, sao băng và thị sai trên thư |
+| `src/audio.js` | Nhạc Giáng sinh và hiệu ứng âm thanh |
+| `src/asset-pipeline.js` | Kéo thả mô hình và ánh sáng |
+| `src/textures.js` | Vân gỗ, băng, tuyết và trời |
+| `src/static-batcher.js` | Gộp lưới tĩnh |
+| `src/detail-culler.js` | Ẩn chi tiết nhỏ |
+| `public/assets/manifest.json` | Danh sách mô hình và HDRI |
+| `public/photos/new/` | Ảnh mặc định |
+| `promo/` | Video và ảnh bìa |
+| `start-lan.sh` / `khoi-dong-lan-Windows-admin.bat` | Khởi động qua LAN |
 
-> **终极秘术**：握拳画 2 圈蓄力 → 张开五指释放。摄像头画面与手部关键点只在本地浏览器中处理，不会上传到任何服务器。
+## Tùy chỉnh
 
-## 🧱 技术栈
+- Thay ảnh ở `public/photos/new/` và cập nhật tên, nhóm, mô tả trong `src/gallery.js`. Các khung ảnh và tường ảnh sẽ dùng chung dữ liệu này.
+- Sửa thư và điều ước trong `letter-card` và `wish-modal` ở `index.html`.
+- Đổi ánh sáng trong `MOOD_PRESETS`, màu cây trong `TREE_THEMES`, chất lượng trong `QUALITY_PRESETS` và đường bay trong `ROUTES` hoặc `buildRoutes()`.
+- Cấu hình sáu phép trong `src/spell-modes.js` và hiệu ứng trong các tệp `src/spell-*.js`.
+- Thay video và ảnh bìa tại `promo/christmas-wonderland-2026.mp4` và `promo/poster.jpg`.
+- Kéo tệp `.glb`, `.gltf` hoặc `.hdr` vào cảnh hoặc xem [hướng dẫn nhập mô hình](public/assets/README.md).
+- Triển khai thư mục `dist/` sau khi build. Nếu đặt trong đường dẫn con, kiểm tra `base` trong `vite.config.js` và chuyển các đường dẫn tuyệt đối như `/photos/...` sang tương đối.
 
-| 层 | 技术 |
-| :--- | :--- |
-| 实时渲染 | Three.js r180 · WebGL2 · GLSL |
-| 构建 | Vite 7（`npm run dev` / `build` / `preview`） |
-| 手势识别 | `@mediapipe/tasks-vision`（本地 WASM + `hand_landmarker.task`） |
-| 后期 | 自研 MSAA RenderPass、Bloom、变形拉丝、丁达尔光束、色差、暗角、胶片颗粒、抖动与秘术专用 SpellScreenPass |
-| 性能 | 运行时静态网格合批、像素级细节剔除、自适应像素比与 4 档画质 |
-| 音频 | WebAudio 程序化音乐 / 环境声 / 交互音效 |
-| 资产 | GLTFLoader、HDRLoader、PMREMGenerator、AnimationMixer |
-| 运行环境 | Node.js 20.19+；纯静态前端，无后端 |
+## Nguồn và giấy phép
 
-## 📁 项目结构
+[Bài viết và mã nguồn](https://human.rlybtd.com/31446.html) · [Kho tài nguyên AI](https://human.rlybtd.com/)
 
-| 文件 | 职责 |
-| :--- | :--- |
-| `index.html` | 全部界面：火漆信、许愿、摄影集、奇境中枢、手势面板、雪橇 HUD、开放世界 HUD |
-| `src/scene.js` | 入口编排：相机、氛围、画质、盛典大秀、秘术与雪橇总控 |
-| `src/tree.js` | 12 米圣诞树、灯带、树体形态变换与 5 种树装 |
-| `src/tree-photos.js` | 3D 悬浮相框、心形照片墙、照片几何 |
-| `src/environment.js` | 冰湖、雪原、地形、雾与四大氛围预设 |
-| `src/sky-dome.js` | 极光穹顶、4,400 星、银河、圣诞雪橇 |
-| `src/sky-spectacle.js` | 星尘涡流、星座、流星、光柱、萤火虫 |
-| `src/sky-mountain-decor.js` | 沿真实山脊高度铺设的灯饰 |
-| `src/world-grand-architecture.js` | 冰晶宫殿、空中灯棚、冰莲灯、前景散景 |
-| `src/world-expansion.js` | 摩天轮、旋转木马、集市、雪人、篝火、热气球 |
-| `src/world-landmarks.js` | 极地列车、轨道与沿线地标 |
-| `src/world-fauna.js` | 北极狐、企鹅、雪兔、驯鹿、雪鸮 |
-| `src/winter-festival.js` | 星鲸、姜饼人、精灵雪仗、双彗星、湖面涟漪 |
-| `src/fireworks.js` | 多级礼花、升空彗星、拖尾与爆炸粒子 |
-| `src/five-elements-spell.js` | 6 大终极秘术的主状态机与光影编排 |
-| `src/spell-modes.js` | 秘术模式配置：法阵、天空、文字、元素、镜头 |
-| `src/spell-circle.js` | 每套秘术的 2048² 手绘法阵 |
-| `src/spell-world.js` | 全图级秘术布景（冰穹、星盘、火墙、行星、爱心） |
-| `src/spell-screen.js` | 每套秘术的入场 / 镜头 / 全屏冲击波后处理 |
-| `src/spell-gallery.js` | 每套秘术专属的照片墙布局与出场 |
-| `src/spell-flourish.js` | 雪花、天灯、金蝶、流星雨、爱心灯 |
-| `src/spell-showpiece.js` | 钻石星尘、星座雪橇、金焰绶带、星河环、礼物缎带 |
-| `src/sleigh-ride.js` | 圣诞雪橇、4 条航线、星环与礼物投递 |
-| `src/magic-show.js` | 12 种手势魔法的视觉状态机 |
-| `src/gestures.js` | MediaPipe 手部识别、手势判定与光标 |
-| `src/gallery.js` | 摄影集、照片查看器、放映、明信片下载 |
-| `src/open-world-player.js` | 开放探索：角色、相机、4 种武器与战斗 |
-| `src/cinematic-post.js` | 电影级后期通道 |
-| `src/letter-fx.js` | 首屏信件的 2D 雪尘、流星与视差粒子 |
-| `src/audio.js` | 程序化圣诞音乐、环境声与音效 |
-| `src/asset-pipeline.js` | `.glb` / `.hdr` 拖拽与 manifest 资产管线 |
-| `src/textures.js` | 程序化冰面、木纹、雪地、天空纹理 |
-| `src/static-batcher.js` | 运行时静态网格合批 |
-| `src/detail-culler.js` | 按屏幕投影尺寸剔除微小细节 |
-| `public/assets/manifest.json` | 真实模型 / HDRI 资产清单 |
-| `public/photos/new/` | 摄影集默认照片，可直接替换 |
-| `promo/` | 75 秒宣传片与封面 |
-| `start-lan.sh` / `开启局域网访问-Windows管理员运行.bat` | 局域网启动与防火墙放行 |
-
-## 🎨 自定义
-
-- **换成你的照片**：替换 `public/photos/new/` 下 8 张图片，并同步修改 `src/gallery.js` 中的标题、分类与文案；3D 相框、爱心墙与秘术照片墙会自动读取。
-- **改信件与心愿文案**：编辑 `index.html` 中的 `letter-card` 与 `wish-modal`。
-- **改四大氛围**：`src/environment.js` 的 `MOOD_PRESETS`。
-- **改秘术**：`src/spell-modes.js` 定义 6 套模式；`src/spell-*.js` 分别控制法阵、布景、屏幕、画廊与演出。
-- **改雪橇航线**：`src/sleigh-ride.js` 的 `ROUTES` / `buildRoutes()`。
-- **改树装**：`src/tree.js` 的 `TREE_THEMES`。
-- **改画质档位**：`src/scene.js` 的 `QUALITY_PRESETS`。
-- **替换宣传片**：覆盖 `promo/christmas-wonderland-2026.mp4` 与 `promo/poster.jpg`。
-- **接入真实模型 / HDRI**：编辑 `public/assets/manifest.json`，或把 `.glb` / `.gltf` / `.hdr` 直接拖进画面。
-- **部署**：`npm run build` 生成 `dist/`。默认按站点根目录部署；如果部署在子路径（例如 GitHub Pages 的 `/<repo>/`），需要把 `/photos/...` 等绝对资源路径改为相对路径，并相应调整 `vite.config.js` 的 `base`。
-
-## 🔗 代码来源 / Code Source
-
-- [圣诞奇境 · 原文与代码来源](https://human.rlybtd.com/31446.html)
-
-## 🤝 友情链接 / Friend Links
-
-| 站点 Site | 链接 Link |
-| :--- | :--- |
-| 🤖 Ai 资源网 | [https://human.rlybtd.com/](https://human.rlybtd.com/) |
-
-## 📄 许可证
-
-代码以 **MIT License** 开源，详见 [LICENSE](LICENSE)。摄影集、字体与第三方素材的版权归各自作者所有。
+Mã nguồn theo [giấy phép MIT](LICENSE). Ảnh, phông chữ và tài nguyên bên thứ ba thuộc về tác giả tương ứng.
 
 ---
 
 # English
 
+The default view plays a single show with a star heart and no photos. Add a trimmed track at `public/audio/christmas-tree.mp3` or `public/audio/christmas-tree.m4a` and restart Vite or rebuild. The silent version lasts 60 seconds. Remove the `viewer-only` body class to restore the interactive features described below.
+
 **Christmas Wonderland · 3D Christmas Tree**
 
 A walk-in, real-time 3D Christmas letter: a 12 m tree, a 24 m ice-crystal palace, six ultimate spells, four sleigh routes, five tree themes, 12 hand-gesture spells and a 75-second promo film. Built entirely with **Three.js + Vite** — no Unreal Engine, no backend, no pre-rendered video.
 
-The in-app interface is in Chinese; the experience is fully interactive with a mouse and keyboard.
+The in-app interface is in Vietnamese; the experience is fully interactive with a mouse and keyboard.
 
 ## Highlights
 
@@ -309,14 +263,14 @@ npm install
 npm run dev
 ```
 
-Open <http://localhost:5173/>. Click the wax seal, leave a wish, then enter the wonderland.
+Open <http://localhost:5173/>. Click the wax seal, read the letter, then enter the wonderland.
 
 ```bash
 npm run build
 npm run preview
 ```
 
-For LAN access, run `开启局域网访问-Windows管理员运行.bat` on Windows (as administrator) or `./start-lan.sh` on macOS / Linux.
+For LAN access, run `khoi-dong-lan-Windows-admin.bat` on Windows (as administrator) or `./start-lan.sh` on macOS / Linux.
 
 ## Controls
 
@@ -379,8 +333,8 @@ Three.js r180 · WebGL2 · Vite 7 · MediaPipe Tasks Vision · custom cinematic 
 
 ## Source & Friend Links
 
-- [Code source / 原文](https://human.rlybtd.com/31446.html)
-- [🤖 Ai 资源网](https://human.rlybtd.com/)
+- [Code source / Bài gốc](https://human.rlybtd.com/31446.html)
+- [🤖 Kho tài nguyên AI](https://human.rlybtd.com/)
 
 ## License
 

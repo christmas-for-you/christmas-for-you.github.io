@@ -7,11 +7,11 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
  *
  * The rider sits in a candy-lacquered sleigh pulled by five reindeer (Rudolph leads, glowing nose,
  * fairy lights twinkling on every antler). Four tours:
- *   grand  · 环游全景  — tree corkscrew → carousel → clock tower → sky photo gallery over the palace
+ *   grand  · Toàn cảnh  — tree corkscrew → carousel → clock tower → sky photo gallery over the palace
  *                         (with a barrel roll) → Ferris-wheel orbit → back over the market
- *   tree   · 圣诞树螺旋 — a double corkscrew up around the Christmas tree and a wide spiral down
- *   fair   · 游乐园    — a figure-eight around the Ferris wheel and the carousel, over the tree
- *   album  · 星空相册  — a high aurora loop lined with floating photos from the album
+ *   tree   · Xoắn quanh cây thông — a double corkscrew up around the Christmas tree and a wide spiral down
+ *   fair   · Công viên    — a figure-eight around the Ferris wheel and the carousel, over the tree
+ *   album  · Album sao  — a high aurora loop lined with floating photos from the album
  * Star rings to fly through, rainbow ribbon trails from the runners, stardust, speed streaks,
  * fireworks blooming along the route, sightseeing callouts, and gifts that burst on landing.
  */
@@ -602,7 +602,7 @@ function buildRoutes() {
       const r = base(a) + grow;
       p.push(V(Math.cos(a) * r, y, Math.sin(a) * r));
     }
-    routes.orbit = { name: 'orbit', label: '星树之旅', pts: p, rings: 3, speed: 1, focusTree: true, theta0, revs: 5 };
+    routes.orbit = { name: 'orbit', label: 'Cây sao', pts: p, rings: 3, speed: 1, focusTree: true, theta0, revs: 5 };
   }
   // ② Grand tour (wide, gentle)
   {
@@ -617,7 +617,7 @@ function buildRoutes() {
     p.push(V(36, 22, -32));
     ring(17.5, -15.5, 13, 16.5, 15, -0.4, -0.4 + TAU + 0.5, 26, []).forEach((v) => p.push(v));
     p.push(V(36, 17, 4));
-    routes.grand = { name: 'grand', label: '环游全景', pts: p, rings: 4, speed: 1, gallery: [galleryStart, galleryEnd] };
+    routes.grand = { name: 'grand', label: 'Toàn cảnh', pts: p, rings: 4, speed: 1, gallery: [galleryStart, galleryEnd] };
   }
   // ③ Fair figure-eight (wider lobes)
   {
@@ -631,7 +631,7 @@ function buildRoutes() {
       const b = 26 * Math.sin(s) * Math.cos(s);
       p.push(V(C.x + u.x * a + v.x * b, 15 + Math.sin(s) * 2.5 + Math.cos(2 * s) * 0.8, C.z + u.z * a + v.z * b));
     }
-    routes.fair = { name: 'fair', label: '游乐园', pts: p, rings: 3, speed: 0.92 };
+    routes.fair = { name: 'fair', label: 'Công viên', pts: p, rings: 3, speed: 0.92 };
   }
   // ④ Sky photo album (high loop)
   {
@@ -640,7 +640,7 @@ function buildRoutes() {
       const a = (i / 60) * TAU;
       p.push(V(Math.cos(a) * 38, 28 + Math.sin(a * 2) * 3.5, -12 + Math.sin(a) * 36));
     }
-    routes.album = { name: 'album', label: '星空相册', pts: p, rings: 3, speed: 0.95, gallery: [0, p.length] };
+    routes.album = { name: 'album', label: 'Album sao', pts: p, rings: 3, speed: 0.95, gallery: [0, p.length] };
   }
   for (const r of Object.values(routes)) {
     liftOverObstacles(r.pts);
@@ -665,15 +665,15 @@ function buildRoutes() {
 }
 
 const SIGHTS = [
-  { name: '圣诞树', sub: '整棵树正为你闪闪发光', pos: V(0, 10, 0), r: 13.5 },
-  { name: '极光摩天轮', sub: '每一个小车厢都亮着暖灯', pos: V(17.5, 8, -15.5), r: 13 },
-  { name: '旋转木马', sub: '木马们踩着音乐一圈圈奔跑', pos: V(-15.8, 4, -9.2), r: 11 },
-  { name: '冰晶宫殿', sub: '宫殿的穹顶映着整片极光', pos: V(0, 14, -37.5), r: 22 },
-  { name: '星光钟楼', sub: '今晚的时间走得特别慢', pos: V(-11.5, 9, -21.8), r: 9 },
-  { name: '心形相册墙', sub: '我们的照片挂成了一颗心', pos: V(0, 6.3, 8.2), r: 11 },
-  { name: '风车小屋', sub: '', pos: V(22.5, 6, -6.2), r: 8 },
-  { name: '圣诞集市', sub: '热红酒和姜饼的香味飘上来了', pos: V(14.4, 2, 3), r: 12 },
-  { name: '雪人与篝火', sub: '姜饼小人们正围着篝火跳舞', pos: V(-11, 2, 9.6), r: 12 },
+  { name: 'Cây thông', sub: 'Cả cây lấp lánh vì bạn', pos: V(0, 10, 0), r: 13.5 },
+  { name: 'Vòng quay cực quang', sub: 'Mỗi cabin đều sáng đèn ấm áp', pos: V(17.5, 8, -15.5), r: 13 },
+  { name: 'Đu quay ngựa gỗ', sub: 'Ngựa gỗ chạy vòng theo nhạc', pos: V(-15.8, 4, -9.2), r: 11 },
+  { name: 'Cung điện băng', sub: 'Mái vòm phản chiếu cả bầu trời cực quang', pos: V(0, 14, -37.5), r: 22 },
+  { name: 'Tháp chuông sao', sub: 'Đêm nay thời gian trôi thật chậm', pos: V(-11.5, 9, -21.8), r: 9 },
+  { name: 'Tường ảnh trái tim', sub: 'Ảnh chúng mình kết thành trái tim', pos: V(0, 6.3, 8.2), r: 11 },
+  { name: 'Nhà cối xay gió', sub: '', pos: V(22.5, 6, -6.2), r: 8 },
+  { name: 'Chợ Giáng sinh', sub: 'Hương rượu nóng và bánh gừng bay lên', pos: V(14.4, 2, 3), r: 12 },
+  { name: 'Người tuyết và lửa trại', sub: 'Người bánh gừng nhảy quanh lửa', pos: V(-11, 2, 9.6), r: 12 },
 ];
 
 // ---------------------------------------------------------------- main
@@ -1238,7 +1238,7 @@ export function createSleighRide(scene, { onRing, onGiftLand, onLap, onSight, on
     let best = null;
     let bd = Infinity;
     for (const s of SIGHTS) {
-      if (onTour() && (tourS < 1.9 || s.name === '圣诞树' || s.name === '心形相册墙')) continue; // the tour narrates these itself
+      if (onTour() && (tourS < 1.9 || s.name === 'Cây thông' || s.name === 'Tường ảnh trái tim')) continue; // the tour narrates these itself
       const d = rig.position.distanceTo(s.pos);
       if (d < s.r && d < bd) { bd = d; best = s; }
     }
@@ -1254,7 +1254,7 @@ export function createSleighRide(scene, { onRing, onGiftLand, onLap, onSight, on
       const [a] = route.gallerySpan;
       if (u >= a && u < a + 0.012 && sightCooldown <= 0) {
         sightCooldown = 3;
-        onSight?.('星空相册', '我们的照片在夜空里一张张亮起来', null);
+        onSight?.('Album sao', 'Ảnh chúng mình lần lượt sáng lên giữa trời đêm', null);
       }
     }
   }
@@ -1590,20 +1590,20 @@ export function createSleighRide(scene, { onRing, onGiftLand, onLap, onSight, on
         const hb = levelBasis(dt);
         const outward = sideOut(dt);
         if (view === 1) {
-          // 追随视角: behind and above, offset to the open side so the sleigh and the scenery share the frame
+          // Bám theo: behind and above, offset to the open side so the sleigh and the scenery share the frame
           const side = lookIn.x * 3 + outward * (onTour() ? (tourS < 2 ? 5 : 3) : 1.5);
           basisPoint(hb, side, 5.4 + lookIn.y * 1.5, -14, tmp);
           followTo(tmp, dt, 3.2);
           basisPoint(hb, 0, 1.6, 7, camLook);
           if (onTour()) camLook.lerp(tourFocus(focusPt), tourS < 1.85 ? 0.5 : tourS > 4 ? 0.35 : 0.18);
         } else if (view === 2) {
-          // 侧拍镜头: a camera car flying alongside on the open side, slightly ahead, looking back across the team
+          // Góc bên: a camera car flying alongside on the open side, slightly ahead, looking back across the team
           basisPoint(hb, (onTour() ? Math.sign(outward) || 1 : 1) * (11 + lookIn.x * 3), 2.6 + lookIn.y * 2, 6.5, tmp);
           followTo(tmp, dt, 2.6);
           basisPoint(hb, 0, 1.4, 3.2, camLook);
           if (onTour() && tourS < 1.85) camLook.lerp(focusPt.set(0, 6.5, 0), 0.25);
         } else {
-          // 环绕镜头: a slow world-space orbit around the sleigh (independent of its heading)
+          // Góc xoay: a slow world-space orbit around the sleigh (independent of its heading)
           orbitA += dt * 0.11 + lookIn.x * dt * 0.8;
           tmp.set(Math.cos(orbitA) * 15, 4 + lookIn.y * 2.5, Math.sin(orbitA) * 15).add(rig.position);
           followTo(tmp, dt, 3);

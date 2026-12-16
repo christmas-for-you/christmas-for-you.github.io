@@ -298,9 +298,9 @@ export function createGrandArchitecture(scene, textures) {
   palaceAura.scale.set(34, 22, 1);
   palaceGroup.add(palaceAura);
 
-  palaceGroup.userData = { interactive: 'palace', worldLabel: '北极极光水晶城堡', worldHint: '点击点亮皇冠尖塔并绽放城堡礼花' };
+  palaceGroup.userData = { interactive: 'palace', worldLabel: 'Lâu đài pha lê Bắc Cực', worldHint: 'Chạm để thắp sáng tháp và bắn pháo hoa' };
   palaceGroup.traverse((c) => {
-    c.userData = { ...c.userData, interactive: 'palace', worldLabel: '北极极光水晶城堡', worldHint: '点击点亮皇冠尖塔并绽放城堡礼花' };
+    c.userData = { ...c.userData, interactive: 'palace', worldLabel: 'Lâu đài pha lê Bắc Cực', worldHint: 'Chạm để thắp sáng tháp và bắn pháo hoa' };
   });
   interactives.push(palaceGroup);
   root.add(palaceGroup);

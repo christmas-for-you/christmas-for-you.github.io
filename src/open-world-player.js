@@ -6,9 +6,9 @@ export const WEAPONS = [
   {
     id: 'frostblade',
     slot: 1,
-    name: '极光霜刃',
-    tag: '近战连斩',
-    desc: '三段冰刃连斩 · 终结旋风击飞',
+    name: 'Kiếm băng cực quang',
+    tag: 'Chém liên hoàn',
+    desc: 'Ba nhát kiếm băng · Lốc xoáy hất tung',
     stats: { power: 84, speed: 92, range: 38 },
     cooldown: 0.28,
     accent: '#7ceeff',
@@ -17,9 +17,9 @@ export const WEAPONS = [
   {
     id: 'snowblaster',
     slot: 2,
-    name: '皇家雪炮',
-    tag: '连发冰弹',
-    desc: '高射速极地冰霜卡宾 · 精准点射压制',
+    name: 'Pháo tuyết hoàng gia',
+    tag: 'Đạn băng liên tục',
+    desc: 'Súng băng Bắc Cực · Bắn chính xác',
     stats: { power: 58, speed: 96, range: 82 },
     cooldown: 0.16,
     accent: '#a8f0ff',
@@ -28,9 +28,9 @@ export const WEAPONS = [
   {
     id: 'starstaff',
     slot: 3,
-    name: '极光星杖',
-    tag: '追踪星弹',
-    desc: '自动追踪星辰法球 · 命中绽放星环冲击',
+    name: 'Gậy sao cực quang',
+    tag: 'Đạn sao đuổi',
+    desc: 'Cầu sao tự bám · Vòng sao nổ khi chạm',
     stats: { power: 78, speed: 68, range: 90 },
     cooldown: 0.42,
     accent: '#f5d27a',
@@ -39,9 +39,9 @@ export const WEAPONS = [
   {
     id: 'fireworkrpg',
     slot: 4,
-    name: '盛典礼花炮',
-    tag: '重型礼花',
-    desc: '肩扛式礼花火箭筒 · 范围烟花爆破震荡',
+    name: 'Pháo hoa lễ hội',
+    tag: 'Pháo hoa lớn',
+    desc: 'Pháo hoa vác vai · Pháo hoa nổ diện rộng',
     stats: { power: 100, speed: 42, range: 96 },
     cooldown: 0.92,
     accent: '#ff8da6',
@@ -50,15 +50,15 @@ export const WEAPONS = [
 ];
 
 const LANDMARK_POINTS = [
-  { id: 'tree', name: '圣诞圣树广场', action: '点亮星树脉冲', x: 0, z: 0, radius: 5.8, color: '#f5d27a' },
-  { id: 'gazebo', name: '极光冰晶许愿亭', action: '共鸣星盘许愿', x: -7.6, z: 6.4, radius: 4.0, color: '#7ceeff' },
-  { id: 'campfire', name: '冰湖暖炉营火', action: '添柴回复星能', x: -12.6, z: 10.6, radius: 3.6, color: '#ffb85c' },
-  { id: 'carousel', name: '圣诞旋转木马', action: '奏响旋转乐章', x: -15.0, z: -8.5, radius: 5.5, color: '#f5d27a' },
-  { id: 'ferris', name: '极光摩天轮', action: '加速摩天轮', x: 17.2, z: -15.2, radius: 6.4, color: '#f5d27a' },
-  { id: 'market', name: '北极圣诞集市', action: '点亮木屋热可可', x: 14.5, z: 9.2, radius: 5.2, color: '#ffcf7c' },
-  { id: 'clocktower', name: '午夜钟楼邮局', action: '敲响午夜金钟', x: -11.5, z: -21.8, radius: 5.2, color: '#ffe099' },
-  { id: 'windmill', name: '冰晶星光风车', action: '极光风车加速', x: 22.5, z: -6.2, radius: 5.4, color: '#9ee8ff' },
-  { id: 'palace', name: '极光水晶城堡', action: '释放城堡皇家礼花', x: 0, z: -31.5, radius: 9.0, color: '#9ee8ff' },
+  { id: 'tree', name: 'Quảng trường cây thông', action: 'Thắp sáng cây sao', x: 0, z: 0, radius: 5.8, color: '#f5d27a' },
+  { id: 'gazebo', name: 'Đình ước nguyện cực quang', action: 'Ước với tinh bàn', x: -7.6, z: 6.4, radius: 4.0, color: '#7ceeff' },
+  { id: 'campfire', name: 'Lửa trại hồ băng', action: 'Thêm củi hồi năng lượng', x: -12.6, z: 10.6, radius: 3.6, color: '#ffb85c' },
+  { id: 'carousel', name: 'Đu quay ngựa gỗ', action: 'Chơi nhạc đu quay', x: -15.0, z: -8.5, radius: 5.5, color: '#f5d27a' },
+  { id: 'ferris', name: 'Vòng quay cực quang', action: 'Tăng tốc vòng quay', x: 17.2, z: -15.2, radius: 6.4, color: '#f5d27a' },
+  { id: 'market', name: 'Chợ Giáng sinh Bắc Cực', action: 'Nhận ca cao nóng', x: 14.5, z: 9.2, radius: 5.2, color: '#ffcf7c' },
+  { id: 'clocktower', name: 'Bưu điện tháp chuông', action: 'Rung chuông nửa đêm', x: -11.5, z: -21.8, radius: 5.2, color: '#ffe099' },
+  { id: 'windmill', name: 'Cối xay gió pha lê', action: 'Tăng tốc cối xay', x: 22.5, z: -6.2, radius: 5.4, color: '#9ee8ff' },
+  { id: 'palace', name: 'Lâu đài pha lê', action: 'Bắn pháo hoa hoàng gia', x: 0, z: -31.5, radius: 9.0, color: '#9ee8ff' },
 ];
 
 // Solid obstacle collision circles so hero moves cleanly around major structures
@@ -357,7 +357,7 @@ export function createOpenWorldPlayer(scene, textures, { fireworks, audio, magic
   // =========================================================================
   const weaponMeshes = {};
 
-  // (1) Frostblade (极光霜刃) — blade sweeps along +Z out of grip
+  // (1) Frostblade (Kiếm băng cực quang) — blade sweeps along +Z out of grip
   {
     const g = new THREE.Group();
     const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.024, 0.026, 0.28, 8), leatherMat);
@@ -380,7 +380,7 @@ export function createOpenWorldPlayer(scene, textures, { fireworks, audio, magic
     weaponMeshes.frostblade = g;
   }
 
-  // (2) Royal Snowblaster (皇家雪炮) — aims straight along +Z
+  // (2) Royal Snowblaster (Pháo tuyết hoàng gia) — aims straight along +Z
   {
     const g = new THREE.Group();
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.14, 0.56), new THREE.MeshStandardMaterial({ color: 0x3b2316, roughness: 0.55 }));
@@ -405,7 +405,7 @@ export function createOpenWorldPlayer(scene, textures, { fireworks, audio, magic
     weaponMeshes.snowblaster = g;
   }
 
-  // (3) Aurora Starstaff (极光星杖) — tall spinning astrolabe staff
+  // (3) Aurora Starstaff (Gậy sao cực quang) — tall spinning astrolabe staff
   {
     const g = new THREE.Group();
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.028, 1.85, 10), goldMat);
@@ -428,7 +428,7 @@ export function createOpenWorldPlayer(scene, textures, { fireworks, audio, magic
     weaponMeshes.starstaff = g;
   }
 
-  // (4) Festival Firework RPG (盛典礼花炮) — horizontal shoulder-mounted GTA rocket tube (+Z)
+  // (4) Festival Firework RPG (Pháo hoa lễ hội) — horizontal shoulder-mounted GTA rocket tube (+Z)
   {
     const g = new THREE.Group();
     const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.105, 0.092, 1.32, 14), coatMat);
@@ -787,7 +787,7 @@ export function createOpenWorldPlayer(scene, textures, { fireworks, audio, magic
       spawnImpactBurst(hitPos, 0xffd77e, 24, 7.8);
       fireworks?.burstAt(simT, enemy.group.position.clone().add(new THREE.Vector3(0, 2.2, 0)), 0x7ceeff, 0.55);
       audio?.play('star');
-      addScore(100, '击碎冰晶雪傀儡');
+      addScore(100, 'Phá golem băng');
     } else {
       addScore(20);
     }
@@ -803,7 +803,7 @@ export function createOpenWorldPlayer(scene, textures, { fireworks, audio, magic
     fireworks?.burstAt(simT, p, c.color, 0.42);
     stamina = Math.min(100, stamina + 28);
     audio?.play('ice');
-    addScore(60, '收集极光星晶');
+    addScore(60, 'Nhặt tinh thể cực quang');
   }
 
   function setWeapon(index) {

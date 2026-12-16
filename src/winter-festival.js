@@ -118,7 +118,7 @@ class SparkPool {
 
 export function createWinterFestival(scene) {
   const root = new THREE.Group();
-  root.name = '冬日节庆生命层';
+  root.name = 'Lễ hội mùa đông';
   scene.add(root);
   const glowTex = makeGlowTexture();
   const sparks = new SparkPool(root, 1400, glowTex);
@@ -585,7 +585,7 @@ export function createWinterFestival(scene) {
   });
 
   // =========================================================================
-  // 6. "MERRY CHRISTMAS · 圣诞快乐" STAR CONSTELLATION THAT ASSEMBLES IN THE SKY
+  // 6. "MERRY CHRISTMAS · Giáng sinh an lành" STAR CONSTELLATION THAT ASSEMBLES IN THE SKY
   // =========================================================================
   const skyText = (() => {
     const cw = 1024;
@@ -600,7 +600,7 @@ export function createWinterFestival(scene) {
     ctx.font = 'italic 600 132px "Cormorant Garamond", "Times New Roman", Georgia, serif';
     ctx.fillText('Merry Christmas', cw / 2, 128);
     ctx.font = '600 104px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
-    ctx.fillText('圣 诞 快 乐', cw / 2, 300);
+    ctx.fillText('Giáng sinh an lành', cw / 2, 300);
     const data = ctx.getImageData(0, 0, cw, ch).data;
     const pts = [];
     const step = 5;
@@ -994,7 +994,7 @@ export function createWinterFestival(scene) {
           else if (ct2 < 15) { form = 1; alpha = 1; }
           else if (ct2 < 20) { form = 1 - (ct2 - 15) / 5; alpha = 1 - (ct2 - 15) / 5; }
         }
-        // another effect (e.g. the 五行天降 spell) can take over the sky text for a while
+        // another effect (e.g. the Ngũ hành giáng thế spell) can take over the sky text for a while
         skyTextMute += ((skyTextSuppressed ? 1 : 0) - skyTextMute) * 0.08;
         alpha *= 1 - skyTextMute;
         skyText.mat.uniforms.uForm.value = form;

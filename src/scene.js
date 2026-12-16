@@ -9,6 +9,7 @@ import { MSAARenderPass, CinematicLensPass, FilmFinishPass, projectLight } from 
 import { SpellScreenPass } from './spell-screen.js';
 import { createArcticEnvironmentMap, createProceduralTextures } from './textures.js';
 import { createEnvironment, MOOD_PRESETS } from './environment.js';
+import { createStarHeart } from './star-heart.js';
 import { createChristmasTree } from './tree.js';
 import { createWorldLandmarks } from './world-landmarks.js';
 import { createWorldFauna } from './world-fauna.js';
@@ -22,6 +23,7 @@ import { createLetterFx } from './letter-fx.js';
 import { createAssetPipeline } from './asset-pipeline.js';
 import { createFireworks } from './fireworks.js';
 import { GestureController } from './gestures.js';
+import { createShowViewer } from './show-viewer.js';
 import { AudioEngine } from './audio.js';
 import { createGallery } from './gallery.js';
 import { createPointerMagic } from './pointer-magic.js';
@@ -53,6 +55,7 @@ function panoramaView() {
 }
 
 function init() {
+  const viewerOnly = document.body.classList.contains('viewer-only');
   const host = document.getElementById('canvas-host');
   const devicePixelRatio = Math.max(1, window.devicePixelRatio || 1);
   const initialPixelRatio = Math.min(devicePixelRatio, 1.35);
@@ -68,11 +71,11 @@ function init() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.info.autoReset = false;
   host.appendChild(renderer.domElement);
-  renderer.domElement.setAttribute('aria-label', '实时 3D 圣诞奇境。拖动环绕、滚轮缩放，点击列车、摩天轮、雪人、照片与礼物，或开启摄像头使用 12 种手势互动。');
+  renderer.domElement.setAttribute('aria-label', viewerOnly ? 'Đêm hội Giáng sinh 3D' : 'Xứ sở Giáng sinh 3D. Kéo để xoay, cuộn để thu phóng, chạm tàu, vòng quay, người tuyết, ảnh và quà hoặc bật camera để dùng 12 cử chỉ.');
 
-  // ========== 设备能力探测（macOS Retina / Apple Silicon） ==========
-  // Windows 上通常以 1x~1.5x DPR 运行；Mac Retina 是 2x，且 Safari/Chrome 的 ANGLE Metal
-  // 路径对高分辨率 + 多 MSAA + 多点光源非常敏感。这里据此选择像素预算与默认画质。
+  // ========== Đánh giá thiết bị (macOS Retina / Apple Silicon) ==========
+  // Windows thường dùng 1x~1.5x DPR để chạy,Mac Retina là 2x, và Safari/Chrome của ANGLE Metal
+  // nhạy với độ phân giải cao + nhiều MSAA + và nhiều đèn điểm. Chọn số điểm ảnh và chất lượng theo thiết bị.
   const gpuName = (() => {
     try {
       const gl = renderer.getContext();
@@ -85,7 +88,7 @@ function init() {
   const navPlatform = navigator.userAgentData?.platform || navigator.platform || '';
   const isMac = /mac/i.test(navPlatform) || /Macintosh/i.test(navigator.userAgent) || /Apple/i.test(gpuName);
   const isAppleSilicon = /Apple\s*M\d/i.test(gpuName);
-  // Intel/旧款 Mac 的核显更弱，默认从均衡档起步
+  // Intel/Đời cũ Mac có đồ họa tích hợp yếu hơn, mặc định dùng mức cân bằng
   const isLowPowerMac = isMac && !isAppleSilicon;
 
   const scene = new THREE.Scene();
@@ -95,6 +98,7 @@ function init() {
   const camera = new THREE.PerspectiveCamera(panoramaFov(), window.innerWidth / window.innerHeight, 0.1, 600);
   camera.position.copy(INTRO_POSITION);
   const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enabled = !viewerOnly;
   controls.target.copy(INTRO_TARGET);
   controls.enableDamping = true;
   controls.dampingFactor = 0.055;
@@ -155,6 +159,7 @@ function init() {
   };
   const environment = captureRoots(() => createEnvironment(scene, camera, textures));
   const tree = createChristmasTree(scene, textures);
+  const starHeart = viewerOnly ? createStarHeart(scene) : null;
   const landmarks = captureRoots(() => createWorldLandmarks(scene, textures));
   const fauna = captureRoots(() => createWorldFauna(scene));
   const expansion = captureRoots(() => createWorldExpansion(scene, textures));
@@ -178,7 +183,7 @@ function init() {
     onRing: (index, pos, color, hit, total) => {
       fireworks.burstAt(simT, pos, color, 0.62);
       audio.play('star');
-      sleighShout(hit >= total ? '全部星环都穿过啦！' : `星环 ${hit} / ${total}`, hit >= total ? '你是今晚最棒的雪橇驾驶员 ✦' : '');
+      sleighShout(hit >= total ? 'Đã qua hết vòng sao!' : `Vòng sao ${hit} / ${total}`, hit >= total ? 'Bạn là tay lái giỏi nhất đêm nay ✦' : '');
       if (hit >= total) {
         const c = [0xffd87c, 0xff9ec4, 0x84ebff, 0x6ef5c4];
         for (let k = 0; k < 4; k += 1) fireworks.burstAt(simT + k * 0.25, pos.clone().add(new THREE.Vector3((k - 1.5) * 5, 3 + k, 0)), c[k], 0.9);
@@ -188,9 +193,9 @@ function init() {
       fireworks.burstAt(simT, pos, color, 0.75);
       audio.play('firework');
     },
-    onLap: (lap) => sleighShout(`第 ${lap + 1} 圈`, '星环已重新点亮'),
+    onLap: (lap) => sleighShout(`Vòng ${lap + 1}`, 'Vòng sao đã sáng lại'),
     onSight: (name, sub, pos) => {
-      sleighShout(`途经 · ${name}`, sub);
+      sleighShout(`Qua · ${name}`, sub);
       if (pos) {
         const c = [0xffd87c, 0xff9ec4, 0x84ebff];
         for (let k = 0; k < 3; k += 1) fireworks.burstAt(simT + k * 0.2, pos.clone().add(new THREE.Vector3((k - 1) * 4, 8 + k * 1.5, 0)), c[k], 0.55);
@@ -198,7 +203,7 @@ function init() {
     },
     onFirework: (pos, color, power) => fireworks.burstAt(simT, pos, color, power),
     onRouteChange: (name, label) => {
-      sleighShout(`航线 · ${label}`, '驯鹿们正在转向新的航线');
+      sleighShout(`Tuyến · ${label}`, 'Đàn tuần lộc đang chuyển hướng');
       document.querySelectorAll('[data-sleigh-route]').forEach((b) => b.classList.toggle('active', b.dataset.sleighRoute === name));
       const el = document.getElementById('sleigh-route');
       if (el) el.textContent = label;
@@ -208,6 +213,7 @@ function init() {
   const details = createCinematicDetails(scene);
   const magicShow = createMagicShow(scene);
   const pointerMagic = createPointerMagic(scene, camera, renderer.domElement, () => camera.position.distanceTo(controls.target));
+  if (viewerOnly) pointerMagic.setEnabled(false);
   const audio = new AudioEngine();
   const openWorld = createOpenWorldPlayer(scene, textures, {
     fireworks,
@@ -342,11 +348,11 @@ function init() {
     environment.setMood(presetKey);
     document.body.dataset.mood = presetKey;
     document.querySelectorAll('[data-mood]').forEach((btn) => btn.classList.toggle('active', btn.dataset.mood === presetKey));
-    sceneState.textContent = `光影氛围 · ${preset.name}`;
+    sceneState.textContent = `Ánh sáng · ${preset.name}`;
     if (announce) {
       setActiveMagic('mood');
       audio.play('star');
-      showToast(`光影切换 · ${preset.name}`, '天空色温、极光与暖灯氛围已实时重塑。');
+      showToast(`Đổi ánh sáng · ${preset.name}`, 'Màu trời, cực quang và ánh đèn vừa thay đổi.');
     }
   }
 
@@ -438,13 +444,12 @@ function init() {
   const photoProjection = new THREE.Vector3();
   const tooltipWorld = new THREE.Vector3();
 
-  // ========== 首屏圣诞祝福信 ==========
+  // ========== Thư chúc mừng đầu trang ==========
   const letterOverlay = document.getElementById('letter-overlay');
   const letterEnvelope = document.getElementById('letter-envelope');
   const envelopeSparks = document.getElementById('envelope-sparks');
   const letterCard = document.getElementById('letter-card');
   const letterEnterBtn = document.getElementById('letter-enter');
-  const letterWishInput = document.getElementById('letter-wish-input');
   let envelopeOpened = false;
   const letterStage = letterEnvelope?.parentElement;
   const prefersReducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
@@ -538,8 +543,13 @@ function init() {
     letterOverlay.classList.add('dismissed');
     document.body.classList.remove('letter-open');
     setLetterBackdropMode(false);
-    const pendingWish = letterWishInput?.value.trim() || '';
-    if (letterWishInput) letterWishInput.value = '';
+    if (viewerOnly) {
+      letterOverlay.inert = true;
+      introFinished = true;
+      introStartedAt = performance.now();
+      showViewer.start();
+      return;
+    }
     if (isFirstEntry) {
       introStartedAt = performance.now();
       introProgress = 0;
@@ -557,10 +567,7 @@ function init() {
         grandArch.triggerPalace();
         if (typeof triggerSleigh === 'function') triggerSleigh();
       }, 1150);
-      sceneState.textContent = '极光圣诞奇境 · 盛大启幕';
-    }
-    if (pendingWish) {
-      setTimeout(() => triggerWishStorm(pendingWish), isFirstEntry ? 1100 : 300);
+      sceneState.textContent = 'Xứ sở cực quang · Khai màn';
     }
   }
 
@@ -603,12 +610,9 @@ function init() {
     if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openEnvelope(); }
   });
   letterEnterBtn.addEventListener('click', enterWonderland);
-  letterWishInput?.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') { e.preventDefault(); enterWonderland(); }
-  });
   document.getElementById('letter-toggle').addEventListener('click', reopenLetter);
 
-  // Quick-wish suggestion chips (letter & wish modal)
+  // Quick-wish suggestion chips in the interactive modal
   document.querySelectorAll('.wish-chips button[data-wish]').forEach((chip) => {
     chip.addEventListener('click', () => {
       const targetId = chip.closest('.wish-chips')?.dataset.target;
@@ -621,7 +625,7 @@ function init() {
     });
   });
 
-  // ========== 专属心愿放飞弹窗 ==========
+  // ========== Hộp thoại thả đèn ==========
   const wishModal = document.getElementById('wish-modal');
   const wishInput = document.getElementById('wish-input');
   function setWishModal(open) {
@@ -636,13 +640,13 @@ function init() {
   document.getElementById('wish-close').addEventListener('click', () => setWishModal(false));
   document.getElementById('wish-form').addEventListener('submit', (e) => {
     e.preventDefault();
-    const text = wishInput.value.trim() || '愿这个冬夜温柔照亮前行的路';
+    const text = wishInput.value.trim() || 'Mong đêm đông dịu dàng soi lối bạn đi';
     wishInput.value = '';
     setWishModal(false);
     triggerWishStorm(text);
   });
 
-  // ========== 底部弹出式 12 手势与魔法指挥面板 ==========
+  // ========== Bảng nổi phía dưới 12 Điều khiển cử chỉ và phép thuật ==========
   const magicDock = document.getElementById('magic-dock');
   const magicDrawerToggle = document.getElementById('magic-drawer-toggle');
   const tabBasic = document.getElementById('tab-basic');
@@ -673,7 +677,7 @@ function init() {
   magicDrawerToggle?.addEventListener('click', () => setMagicDock(magicDock.hidden));
   document.getElementById('dock-collapse').addEventListener('click', () => setMagicDock(false));
 
-  // ========== 一键电影级奇境巡游（自动穿梭 5 大核心镜头） ==========
+  // ========== Tham quan tự động (Tự động qua 5 góc máy chính) ==========
   const tourBtn = document.getElementById('tour-toggle');
   const tourStops = ['panorama', 'ferris', 'carousel', 'train', 'star'];
   let autoTourActive = false;
@@ -692,7 +696,7 @@ function init() {
     tourBtn?.classList.add('active');
     tourBtn?.setAttribute('aria-pressed', 'true');
     setCameraView(tourStops[0]);
-    showToast('已开启电影级奇境漫游', '镜头将自动巡礼全景、摩天轮、旋转木马、列车与星尖');
+    showToast('Bắt đầu du ngoạn', 'Ghé thăm vòng quay, đu quay ngựa gỗ, đoàn tàu và đỉnh sao');
     autoTourTimer = setInterval(() => {
       if (!autoTourActive || paused || document.body.classList.contains('letter-open')) return;
       autoTourIdx = (autoTourIdx + 1) % tourStops.length;
@@ -701,7 +705,52 @@ function init() {
   }
   tourBtn?.addEventListener('click', () => (autoTourActive ? stopAutoTour() : startAutoTour()));
 
-  // ========== 30 秒同步编排「圣诞奇境盛典大秀」==========
+  // Đêm hội theo thời lượng nhạc, với các mốc thiết kế trên bản 90 giây.
+  const showOrigin = new THREE.Vector3();
+  const showTarget = new THREE.Vector3();
+  const gatherStars = 44.5, chorus = 47.5, reprise = 61.3, dissolve = 71, lanterns = 73;
+  const showViewer = viewerOnly ? createShowViewer({
+    cues: [
+      [0, () => {
+        showOrigin.copy(camera.position);
+        showTarget.copy(controls.target);
+        tree.reset();
+        fireworks.reset();
+        state.scatter = state.scatterTarget = 0;
+        state.pulse = 1;
+        state.sleighSignal = 1;
+        setMood('aurora');
+        grandArch.triggerPalace();
+        for (const x of [-9, 9]) fireworks.burstAt(simT, new THREE.Vector3(x, 17, -12), x < 0 ? 0xffd77e : 0x72f2ff, 1);
+      }],
+      [.15, () => {
+        triggerScatter();
+        setMood('bluehour');
+      }],
+      [33 / 90, () => {
+        setMood('moonlit');
+        state.moonPulse = 1;
+      }],
+      [40 / 90, triggerMeteors],
+      [gatherStars / 90, () => {
+        fireworks.reset();
+        state.pulse = .4;
+      }],
+      [chorus / 90, () => { state.pulse = 1; }],
+      [dissolve / 90, () => tree.setFormation('helix')],
+      [lanterns / 90, () => {
+        setMood('aurora');
+        triggerWishStorm();
+      }],
+      [.87, () => {
+        triggerPartyMode();
+        grandArch.triggerPalace();
+      }],
+      [.95, triggerGather],
+    ],
+    onFinish() { state.sleighSignal = 0; },
+  }) : null;
+
   const grandShowBtn = document.getElementById('grand-show-toggle');
   const showStageBar = document.getElementById('show-stage-bar');
   const showStageAct = document.getElementById('show-stage-act');
@@ -746,7 +795,7 @@ function init() {
     grandShowStartedAt = performance.now();
     document.body.classList.add('grand-show-active');
     if (showStageBar) showStageBar.hidden = false;
-    updateShowStageUi('第一幕 · 极光城堡与圣诞雪橇启幕');
+    updateShowStageUi('Màn một · Lâu đài cực quang và xe trượt tuyết mở màn');
     grandShowProgressTimer = setInterval(() => updateShowStageUi(), 160);
     grandShowBtn?.classList.add('active');
     grandShowBtn?.setAttribute('aria-pressed', 'true');
@@ -761,14 +810,14 @@ function init() {
     fireworks.burstAt(simT, new THREE.Vector3(9, 17.5, -12), 0x72f2ff, 1.0);
     audio.play('firework');
     showToast(
-      fromGesture ? '大拇指点赞 · 盛典大秀启幕' : '圣诞奇境盛典大秀启幕',
-      '36 秒五幕同步演绎：极光城堡 → 三臂星河 → 3D 照片爱心墙 → 双螺旋 → 礼花终章',
+      fromGesture ? 'Giơ ngón cái · Đêm hội bắt đầu' : 'Khai màn đêm hội Giáng sinh',
+      '36 giây với năm màn từ lâu đài cực quang → Ngân hà ba nhánh → Trái tim ảnh 3D → Xoắn kép → Pháo hoa kết màn',
       4600,
     );
 
     // 5.5s: 3-Arm Rotating Spiral Galaxy + Rose Bluehour
     cue(5500, () => {
-      updateShowStageUi('第二幕 · 三臂银河星漩');
+      updateShowStageUi('Màn hai · Xoáy ngân hà ba nhánh');
       triggerScatter();
       setMood('bluehour');
       fireworks.burstAt(simT, new THREE.Vector3(-6, 18.5, -14), 0xff8ec4, 0.95);
@@ -777,7 +826,7 @@ function init() {
 
     // 11.5s: CENTERPIECE — 3D Rose-Gold Photo Heart Wall + Beating Star Heart + Symmetric Fireworks!
     cue(11500, () => {
-      updateShowStageUi('第三幕 · 3D 照片玫瑰金爱心墙');
+      updateShowStageUi('Màn ba · Trái tim ảnh 3D vàng hồng');
       setMood('bluehour');
       setCameraView('heartwall');
       tree.setFormation('heart');
@@ -788,7 +837,7 @@ function init() {
       fireworks.burstAt(simT, new THREE.Vector3(-8.5, 13.5, 2), 0xff7eb6, 1.05);
       fireworks.burstAt(simT, new THREE.Vector3(8.5, 13.5, 2), 0xffd478, 1.05);
       audio.play('firework');
-      showToast('第三幕 · 3D 照片爱心墙', '全部珍藏照片化作立体跳动玫瑰金爱心，点击任意照片可高清放大', 4200);
+      showToast('Màn ba · Trái tim ảnh 3D', 'Ảnh kết thành trái tim vàng hồng đang đập. Chạm ảnh để xem rõ hơn', 4200);
     });
     cue(15200, () => {
       fireworks.burstAt(simT, new THREE.Vector3(-10, 16, -6), 0xffa8d4, 0.95);
@@ -798,7 +847,7 @@ function init() {
 
     // 21s: Aurora Double-Helix Starlight Tower + 12 Wish Lanterns
     cue(21000, () => {
-      updateShowStageUi('第四幕 · 极光双螺旋与万愿天灯');
+      updateShowStageUi('Màn bốn · Cực quang xoắn kép và đèn trời');
       setCameraView('panorama');
       setMood('aurora');
       triggerWishStorm();
@@ -806,7 +855,7 @@ function init() {
 
     // 28s: Grand Finale — Neon Party Tree + 5-Burst Castle Fireworks Symphony
     cue(28000, () => {
-      updateShowStageUi('终章 · 城堡礼花交响与霓虹派对');
+      updateShowStageUi('Màn cuối · Pháo hoa lâu đài và tiệc neon');
       triggerPartyMode();
       grandArch.triggerPalace();
       fireworks.burstAt(simT, new THREE.Vector3(-11, 20.5, -26), 0xffd77e, 1.05);
@@ -822,13 +871,13 @@ function init() {
     // 36s: Graceful wrap-up
     cue(36000, () => {
       stopGrandShow();
-      showToast('盛典大秀圆满落幕', '比出大拇指点赞可再次开启大秀，或点击「爱心墙」随时重温 3D 照片爱心');
+      showToast('Đêm hội khép lại', 'Giơ ngón cái để xem lại hoặc chọn Tim ảnh');
     });
   }
   grandShowBtn?.addEventListener('click', () => startGrandShow(false));
   showStageStop?.addEventListener('click', stopGrandShow);
 
-  // ========== 浏览器实时拖放 / 导入 .glb 3D 模型与 .hdr 环境光 ==========
+  // ========== Kéo thả trực tiếp / Nhập .glb 3D mô hình và .hdr ánh sáng môi trường ==========
   const assetInput = document.getElementById('asset-import-input');
   document.getElementById('asset-import-btn')?.addEventListener('click', () => assetInput?.click());
   assetInput?.addEventListener('change', (e) => {
@@ -838,13 +887,14 @@ function init() {
   window.addEventListener('dragover', (e) => { e.preventDefault(); });
   window.addEventListener('drop', (e) => {
     e.preventDefault();
+    if (viewerOnly) return;
     Array.from(e.dataTransfer?.files || []).forEach((f) => {
       if (/\.(glb|gltf|hdr)$/i.test(f.name)) assetPipeline.loadLocalFile(f);
     });
   });
   renderer.domElement.addEventListener('pointerdown', stopAutoTour);
 
-  // ========== 底部互动探索提示条（可点击“试一下”直接触发 + 翻页切换） ==========
+  // ========== Thanh gợi ý (Chọn Thử ngay để kích hoạt + Lật trang) ==========
   const quickHintBar = document.getElementById('quick-hint-bar');
   const quickHintStep = document.getElementById('quick-hint-step');
   const quickHintText = document.getElementById('quick-hint-text');
@@ -853,28 +903,28 @@ function init() {
   const quickHintClose = document.getElementById('quick-hint-close');
   const quickHints = [
     {
-      text: '点击夜空绽放五彩礼花，长按画布可聚拢星尘蓄力绽放',
-      label: '放烟花',
+      text: 'Chạm trời đêm để bắn pháo hoa, giữ để gom bụi sao',
+      label: 'Pháo hoa',
       run: () => triggerFireworks(),
     },
     {
-      text: '圣诞树可一键变形：按 1 化作旋转星河，按 2 重聚成树',
-      label: '化星河',
+      text: 'Nhấn 1 để hóa ngân hà, nhấn 2 để trở lại thành cây',
+      label: 'Hóa ngân hà',
       run: () => (tree.getFormation() === 'galaxy' ? triggerGather() : triggerScatter()),
     },
     {
-      text: '按 P 或双手合十，3600 颗星辰将化作悬浮 3D 跳动爱心',
-      label: '变爱心',
+      text: 'Nhấn P hoặc chắp tay để biến 3.600 ngôi sao thành trái tim 3D đang đập',
+      label: 'Tạo trái tim',
       run: () => (tree.getFormation() === 'heart' ? triggerGather() : triggerPrayerBlessing()),
     },
     {
-      text: '按 9 编织极光双螺旋许愿光塔并放飞十二盏天灯',
-      label: '双螺旋',
+      text: 'Nhấn 9 để dựng tháp cực quang xoắn kép và thả mười hai đèn trời',
+      label: 'Xoắn kép',
       run: () => (tree.getFormation() === 'helix' ? triggerGather() : triggerWishStorm()),
     },
     {
-      text: '点击城堡、摩天轮、列车与小雪狐皆有专属光影互动',
-      label: '看画廊',
+      text: 'Chạm lâu đài, vòng quay, tàu và cáo tuyết để xem hiệu ứng',
+      label: 'Xem ảnh',
       run: () => setCameraView('photos'),
     },
   ];
@@ -899,7 +949,7 @@ function init() {
     }
   }
   renderQuickHint(0);
-  const quickHintTimer = setInterval(() => {
+  const quickHintTimer = viewerOnly ? null : setInterval(() => {
     if (!quickHintBar || quickHintBar.hidden || document.body.classList.contains('letter-open')) return;
     quickHintIdx = (quickHintIdx + 1) % quickHints.length;
     renderQuickHint(quickHintIdx, true);
@@ -967,17 +1017,18 @@ function init() {
     guide.hidden = !cameraActive || (!photoWallActive && !viewerOpen);
     guide.classList.toggle('over-gallery', viewerOpen);
     if (viewerOpen) {
-      guide.querySelector('strong').textContent = '左右挥手切图 · ✌️下一张 · 👍上一张';
-      guide.querySelector('small').textContent = '🤟自动放映 · 松开OK关闭 · 张掌返回圣诞树';
+      guide.querySelector('strong').textContent = 'Vẫy tay đổi ảnh · ✌️Sau · 👍Trước';
+      guide.querySelector('small').textContent = '🤟 Trình chiếu · Thả dấu OK để đóng · Xòe tay về cây thông';
     } else {
-      guide.querySelector('strong').textContent = '左右挥手切图 · ✌️下一张 · 👍上一张';
-      guide.querySelector('small').textContent = '移动手掌选定 · 👌OK再松开看大图 · 张掌返回全景';
+      guide.querySelector('strong').textContent = 'Vẫy tay đổi ảnh · ✌️Sau · 👍Trước';
+      guide.querySelector('small').textContent = 'Rê tay để chọn · 👌 OK rồi thả để phóng to · Xòe tay về toàn cảnh';
     }
-    if (cameraActive) document.getElementById('camera-status').textContent = photoWallActive || viewerOpen ? '照片手势已开启' : '12 种手势已开启';
+    if (cameraActive) document.getElementById('camera-status').textContent = photoWallActive || viewerOpen ? 'Đã bật cử chỉ xem ảnh' : '12 cử chỉ đã bật';
   }
 
   let photoWall;
   const gallery = createGallery({
+    initialItems: viewerOnly ? [] : undefined,
     onCapture: capturePostcard,
     onItemsChange(items) { photoWall?.setItems(items); sleighRide.setPhotos(items); spell.setPhotos(items); if (activeCameraView === 'photos') updatePhotoWallHud(); },
     onOpen() {
@@ -1005,7 +1056,7 @@ function init() {
   });
   sleighRide.setPhotos(gallery.getItems());
   spell.setPhotos(gallery.getItems(), { anisotropy: Math.min(8, renderer.capabilities.getMaxAnisotropy()) });
-  setTimeout(() => warmSpell(), 5000);   // compile the chosen ultimate in the background after load
+  if (!viewerOnly) setTimeout(() => warmSpell(), 5000);   // compile the chosen ultimate in the background after load
   photoWall = createTreePhotos(scene, gallery.getItems(), {
     textures,
     maxAnisotropy: renderer.capabilities.getMaxAnisotropy(),
@@ -1032,7 +1083,7 @@ function init() {
     const descEl = document.getElementById('photo-wall-desc');
     const dotsEl = document.getElementById('photo-wall-dots');
     if (idxEl) idxEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(Math.max(1, ids.length)).padStart(2, '0')}`;
-    if (titleEl) titleEl.textContent = item?.title || '冬日记忆';
+    if (titleEl) titleEl.textContent = item?.title || 'Kỷ niệm mùa đông';
     if (descEl) descEl.textContent = item?.description || '';
     if (dotsEl) {
       dotsEl.replaceChildren();
@@ -1040,7 +1091,7 @@ function init() {
         const dot = document.createElement('button');
         dot.type = 'button';
         dot.className = id === currentPhotoId ? 'active' : '';
-        dot.setAttribute('aria-label', `切换到第 ${i + 1} 张树上照片`);
+        dot.setAttribute('aria-label', `Chuyển sang ảnh số ${i + 1} trên cây`);
         dot.addEventListener('click', () => focusPhoto(id, false));
         dotsEl.append(dot);
       });
@@ -1056,7 +1107,7 @@ function init() {
     photoWall.setHovered(null);
     moveCameraToView(photoWall.getCameraView(camera, id));
     const item = gallery.getItems().find((photo) => photo.id === id);
-    sceneState.textContent = `${fromGesture ? '挥手切换' : '照片'} · ${item?.title || '冬日记忆'}`;
+    sceneState.textContent = `${fromGesture ? 'Vẫy tay đổi ảnh' : 'Ảnh'} · ${item?.title || 'Kỷ niệm mùa đông'}`;
     setActiveMagic('photo', frame.position);
     fireworks.burstAt(simT, frame.position, 0xffd77e, 0.22);
     updatePhotoWallHud();
@@ -1069,7 +1120,7 @@ function init() {
       gallery.stepViewer(direction);
       const item = gallery.getCurrentItem();
       currentPhotoId = item?.id || currentPhotoId;
-      sceneState.textContent = `${fromGesture ? '挥手翻页' : '照片翻页'} · ${item?.title || '冬日记忆'}`;
+      sceneState.textContent = `${fromGesture ? 'Vẫy tay lật trang' : 'Lật ảnh'} · ${item?.title || 'Kỷ niệm mùa đông'}`;
       if (fromGesture) audio.play('star');
       return;
     }
@@ -1093,15 +1144,15 @@ function init() {
     setCameraView('photos');
     const frame = photoWall.getFrame(currentPhotoId);
     if (frame) setActiveMagic('photo', frame.position);
-    sceneState.textContent = fromGesture ? '剪刀手开启 · 树上照片墙' : '镜头 · 树上的立体照片墙';
-    if (fromGesture) showToast('照片墙已经开启', '移动手掌选定，单指旋转视角，比 OK 再松开打开照片。');
+    sceneState.textContent = fromGesture ? 'Giơ chữ V để mở · Tường ảnh trên cây' : 'Góc máy · Tường ảnh nổi trên cây';
+    if (fromGesture) showToast('Đã mở tường ảnh', 'Rê tay để chọn, xoay bằng một ngón, ra dấu OK rồi thả để mở ảnh.');
   }
 
   function openGesturePhoto() {
     if (!document.getElementById('photo-viewer').hidden) {
       const returningToGrid = !document.getElementById('gallery').hidden;
       gallery.closeViewer();
-      sceneState.textContent = returningToGrid ? 'OK 松开 · 冬日摄影集' : 'OK 松开 · 树上照片墙';
+      sceneState.textContent = returningToGrid ? 'OK Thả tay · Album mùa đông' : 'OK Thả tay · Tường ảnh trên cây';
       return true;
     }
     const galleryHidden = document.getElementById('gallery').hidden;
@@ -1115,7 +1166,7 @@ function init() {
     fireworks.burstAt(simT, frame.position, 0xffd37a, 0.34);
     setActiveMagic('photo', frame.position);
     audio.play('star');
-    sceneState.textContent = 'OK 松开 · 珍藏冬日记忆';
+    sceneState.textContent = 'OK Thả tay · Lưu kỷ niệm mùa đông';
     gallery.openPhotoById(id);
     return true;
   }
@@ -1123,17 +1174,17 @@ function init() {
   function handlePhotoFist() {
     if (!document.getElementById('photo-viewer').hidden) {
       gallery.closeViewer();
-      sceneState.textContent = '张掌返回 · 回到圣诞树';
+      sceneState.textContent = 'Xòe tay để về · Về cây thông';
       return true;
     }
     if (!document.getElementById('gallery').hidden) {
       gallery.close();
-      sceneState.textContent = '张掌返回 · 冬日记忆已收好';
+      sceneState.textContent = 'Xòe tay để về · Đã cất kỷ niệm mùa đông';
       return true;
     }
     if (activeCameraView === 'photos' || activeCameraView === 'heartwall') {
       setCameraView('panorama');
-      sceneState.textContent = '张掌返回 · 奇境全景';
+      sceneState.textContent = 'Xòe tay để về · Toàn cảnh';
       return true;
     }
     return false;
@@ -1167,7 +1218,7 @@ function init() {
     if (closest) {
       handCursor.dataset.target = 'photo';
       const item = gallery.getItems().find((photo) => photo.id === closest);
-      sceneState.textContent = `手掌选定 · ${item?.title || '冬日记忆'}`;
+      sceneState.textContent = `Rê tay chọn · ${item?.title || 'Kỷ niệm mùa đông'}`;
     }
   }
 
@@ -1180,28 +1231,28 @@ function init() {
     document.getElementById('gift-progress').style.width = `${count * 20}%`;
     document.querySelectorAll('#gift-pips i').forEach((pip, idx) => pip.classList.toggle('found', idx < count));
     document.querySelector('.gift-quest').classList.toggle('complete', count >= 5);
-    document.getElementById('gift-locate').querySelector('span').textContent = count >= 5 ? '庆典烟花' : '寻礼';
+    document.getElementById('gift-locate').querySelector('span').textContent = count >= 5 ? 'Pháo hoa lễ hội' : 'Tìm quà';
   }
 
   function collectGift(index) {
     if (collectedGifts.has(index)) {
-      showToast('这份心愿已经点亮', '再找找其他礼物，继续你的冬日任务。');
+      showToast('Điều ước đã sáng', 'Tìm thêm những món quà khác nhé.');
       return;
     }
     if (collectedGifts.size >= 5) {
-      showToast('五份心愿已经集齐', '树下的每一份礼物，都因你多了一份光。');
+      showToast('Đã tìm đủ năm điều ước', 'Nhờ bạn mà từng món quà dưới cây đều sáng hơn.');
       return;
     }
     collectedGifts.add(index);
     giftBeacon.visible = false;
     updateGiftQuest();
     if (collectedGifts.size >= 5) {
-      sceneState.textContent = '五份心愿全部苏醒';
+      sceneState.textContent = 'Cả năm điều ước đã thức giấc';
       triggerFireworks();
-      showToast('五份心愿都属于你', '圣诞树用整片璀璨的夜空，回应你的善意。', 4800);
+      showToast('Năm điều ước dành cho bạn', 'Cây thông thắp sáng trời đêm để đáp lại lòng tốt của bạn.', 4800);
     } else {
-      sceneState.textContent = `发现第 ${collectedGifts.size} 份心愿`;
-      showToast(`发现第 ${collectedGifts.size} 份心愿`, '礼物已经打开，继续追随金色的微光。');
+      sceneState.textContent = `Đã tìm thấy ${collectedGifts.size} điều ước`;
+      showToast(`Đã tìm thấy ${collectedGifts.size} điều ước`, 'Quà đã mở, hãy đi theo ánh vàng.');
     }
   }
 
@@ -1217,7 +1268,7 @@ function init() {
     giftBeaconUntil = simT + 8;
     setActiveMagic('guide', giftBeacon.position);
     setCameraView('gifts');
-    showToast('追随金色信标', '下一份尚未发现的心愿，正在树下发光。');
+    showToast('Theo ánh vàng', 'Điều ước tiếp theo đang sáng dưới gốc cây.');
   }
 
   function capturePostcard() {
@@ -1238,39 +1289,39 @@ function init() {
     context.fillStyle = '#e8c66d';
     context.font = `${Math.round(15 * unit)}px Manrope, sans-serif`;
     context.letterSpacing = `${Math.round(5 * unit)}px`;
-    context.fillText('北极 · 北纬 90°', 70 * unit, 82 * unit);
+    context.fillText('Bắc Cực · 90° Bắc', 70 * unit, 82 * unit);
     context.fillStyle = '#f3f0df';
     context.font = `500 ${Math.round(82 * unit)}px "Wonderland Serif", serif`;
-    context.fillText('圣诞', 70 * unit, output.height - 130 * unit);
+    context.fillText('Xứ sở', 70 * unit, output.height - 130 * unit);
     context.fillStyle = '#e8c66d';
     context.font = `500 ${Math.round(86 * unit)}px "Wonderland Serif", serif`;
-    context.fillText('奇境', 70 * unit, output.height - 58 * unit);
+    context.fillText('Giáng sinh', 70 * unit, output.height - 58 * unit);
     return output.toDataURL('image/jpeg', 0.92);
   }
 
   updateGiftQuest();
 
   const MAGIC_FEEDBACK = {
-    scatter: { kicker: '张开手掌 · 星树解构', title: '星河绽放', subtitle: '让整棵圣诞树，化作你掌心外的宇宙', color: '#f5cf78', rgb: '245, 207, 120', push: 3.5 },
-    gather: { kicker: '握紧拳头 · 星光回漩', title: '万星归树', subtitle: '每一次收拢，都让心愿更加明亮', color: '#9deaff', rgb: '157, 234, 255', push: -2 },
-    pinch: { kicker: '捏合移动 · 水晶共鸣', title: '摘星入掌心', subtitle: '移动手指，让这颗星光跟随你', color: '#a9e8ff', rgb: '169, 232, 255', push: 1 },
-    release: { kicker: '松开捏合 · 星光自由', title: '星尘回响', subtitle: '被触碰过的光，会留下温柔的涟漪', color: '#d4c2ff', rgb: '212, 194, 255', push: 0.6 },
-    wind: { kicker: '移动手掌 · 风之指挥', title: '风随心动', subtitle: '雪浪、光带与极光，正在追随你的方向', color: '#85e5f2', rgb: '133, 229, 242', push: 1.5 },
-    fireworks: { kicker: '张开双手 · 金色庆典', title: '圣诞终章', subtitle: '这一整片天空，都为你的心愿而亮', color: '#ffd080', rgb: '255, 208, 128', push: 5 },
-    meteor: { kicker: '点亮星尖 · 北极来信', title: '流星赴约', subtitle: '把心愿交给划过冬夜的第一颗流星', color: '#ffe5a1', rgb: '255, 229, 161', push: 3.5 },
-    moon: { kicker: '触碰月亮 · 月雪共鸣', title: '月光许愿', subtitle: '月亮听见了你，落雪也开始回应', color: '#c8dcff', rgb: '200, 220, 255', push: 1.5 },
-    snow: { kicker: '长按张掌 / 双击雪原', title: '月光雪舞', subtitle: '让千万片雪花，为奇境跳一支圆舞曲', color: '#c5edff', rgb: '197, 237, 255', push: 2 },
-    gift: { kicker: '开启心愿礼物', title: '心意已苏醒', subtitle: '树下的微光，因你的发现有了名字', color: '#ffd184', rgb: '255, 209, 132', push: 0.5 },
-    lantern: { kicker: '点亮一盏许愿灯', title: '心愿被听见', subtitle: '暖光升起，把未说完的话寄往远方', color: '#ffcd82', rgb: '255, 205, 130', push: 0.5 },
-    photo: { kicker: '树上照片墙 · 冬日记忆', title: '光影重温', subtitle: '每一段被收藏的时光，都仍在发光', color: '#f4d99a', rgb: '244, 217, 154', push: 0 },
-    sleigh: { kicker: '挥手致意 · 北极来信', title: '雪橇启程', subtitle: '向远方挥挥手，圣诞老人正穿过星河', color: '#ffdb94', rgb: '255, 219, 148', push: 2 },
-    rotate: { kicker: '单指旋转 · 环绕奇境', title: '视角由你转动', subtitle: '伸出食指上下左右移动，亲手寻找最美的角度', color: '#c9bbff', rgb: '201, 187, 255', push: 1 },
-    wish: { kicker: '三指召唤 · 万愿灯潮', title: '万愿升空', subtitle: '十二盏心愿灯，把冬夜的祝福带向星空', color: '#ffca82', rgb: '255, 202, 130', push: 3 },
-    guide: { kicker: '点赞召唤 · 心愿信标', title: '心意在这里', subtitle: '追随金色信标，发现下一份尚未开启的礼物', color: '#ffda8c', rgb: '255, 218, 140', push: 0 },
-    party: { kicker: '摇滚手势 · 极地派对', title: '列车狂欢夜', subtitle: '极地蒸汽列车鸣笛加速，摩天轮与雪人一同起舞', color: '#ffd278', rgb: '255, 210, 120', push: 3.2 },
-    mood: { kicker: 'OK 手势 · 时辰流转', title: '冬夜光影变幻', subtitle: '整片极地夜空与雪原正在为你换上新色温', color: '#9ee8ff', rgb: '158, 232, 255', push: 1.2 },
-    prayer: { kicker: '双手合十 · 圣光祈福', title: '平安喜乐', subtitle: '金粉圣光降临圣诞树，愿你所有心愿皆成真', color: '#ffe6a3', rgb: '255, 230, 163', push: 4.5 },
-    gazebo: { kicker: '极光冰晶许愿亭 · 星盘共鸣', title: '冰晶回响', subtitle: '悬浮星盘在镜面冰湖上空共鸣，写下你的圣诞心愿吧', color: '#8eeeff', rgb: '142, 238, 255', push: 1.5 },
+    scatter: { kicker: 'Xòe bàn tay · Cây sao tan ra', title: 'Ngân hà bừng sáng', subtitle: 'Để cây thông hóa thành vũ trụ trong tay bạn', color: '#f5cf78', rgb: '245, 207, 120', push: 3.5 },
+    gather: { kicker: 'Nắm chặt tay · Sao xoáy về', title: 'Sao tụ về cây', subtitle: 'Mỗi lần gom sao, điều ước càng sáng', color: '#9deaff', rgb: '157, 234, 255', push: -2 },
+    pinch: { kicker: 'Chụm rồi rê · Pha lê cộng hưởng', title: 'Hái sao vào tay', subtitle: 'Di chuyển ngón tay để sao đi theo bạn', color: '#a9e8ff', rgb: '169, 232, 255', push: 1 },
+    release: { kicker: 'Thả ngón tay · Thả sao', title: 'Tiếng vọng bụi sao', subtitle: 'Ánh sáng bạn chạm vào để lại những gợn sóng dịu dàng', color: '#d4c2ff', rgb: '212, 194, 255', push: 0.6 },
+    wind: { kicker: 'Rê bàn tay · Nhạc trưởng gió', title: 'Điều khiển gió', subtitle: 'Tuyết, dải sáng và cực quang đi theo tay bạn', color: '#85e5f2', rgb: '133, 229, 242', push: 1.5 },
+    fireworks: { kicker: 'Xòe hai tay · Lễ hội ánh vàng', title: 'Đêm hội cuối', subtitle: 'Cả bầu trời sáng lên vì điều ước của bạn', color: '#ffd080', rgb: '255, 208, 128', push: 5 },
+    meteor: { kicker: 'Thắp sáng đỉnh sao · Thư từ Bắc Cực', title: 'Sao băng đến hẹn', subtitle: 'Gửi điều ước theo ngôi sao băng đầu tiên của đêm đông', color: '#ffe5a1', rgb: '255, 229, 161', push: 3.5 },
+    moon: { kicker: 'Chạm trăng · Trăng và tuyết', title: 'Ước dưới trăng', subtitle: 'Trăng đã lắng nghe, tuyết cũng đáp lời', color: '#c8dcff', rgb: '200, 220, 255', push: 1.5 },
+    snow: { kicker: 'Giữ tay xòe / Chạm đúp mặt tuyết', title: 'Tuyết múa dưới trăng', subtitle: 'Để muôn bông tuyết cùng nhảy điệu van', color: '#c5edff', rgb: '197, 237, 255', push: 2 },
+    gift: { kicker: 'Mở quà ước nguyện', title: 'Tấm lòng thức giấc', subtitle: 'Ánh sáng dưới cây đã có tên nhờ bạn', color: '#ffd184', rgb: '255, 209, 132', push: 0.5 },
+    lantern: { kicker: 'Thắp đèn ước nguyện', title: 'Điều ước đã được nghe', subtitle: 'Ánh đèn mang lời chưa nói đi xa', color: '#ffcd82', rgb: '255, 205, 130', push: 0.5 },
+    photo: { kicker: 'Tường ảnh trên cây · Kỷ niệm mùa đông', title: 'Xem lại', subtitle: 'Mỗi khoảnh khắc được lưu vẫn đang tỏa sáng', color: '#f4d99a', rgb: '244, 217, 154', push: 0 },
+    sleigh: { kicker: 'Vẫy chào · Thư từ Bắc Cực', title: 'Xe trượt tuyết lên đường', subtitle: 'Vẫy tay nào, ông già Noel đang băng qua ngân hà', color: '#ffdb94', rgb: '255, 219, 148', push: 2 },
+    rotate: { kicker: 'Xoay bằng một ngón · Dạo quanh xứ sở', title: 'Bạn điều khiển góc nhìn', subtitle: 'Di chuyển ngón trỏ để tìm góc đẹp nhất', color: '#c9bbff', rgb: '201, 187, 255', push: 1 },
+    wish: { kicker: 'Giơ ba ngón · Biển đèn ước nguyện', title: 'Điều ước bay lên', subtitle: 'Mười hai đèn trời mang lời chúc lên các vì sao', color: '#ffca82', rgb: '255, 202, 130', push: 3 },
+    guide: { kicker: 'Giơ ngón cái · Đèn dẫn đường', title: 'Điều ước ở đây', subtitle: 'Theo ánh vàng để tìm món quà tiếp theo', color: '#ffda8c', rgb: '255, 218, 140', push: 0 },
+    party: { kicker: 'Dấu rock · Tiệc Bắc Cực', title: 'Đêm hội tàu lửa', subtitle: 'Tàu hú còi tăng tốc, vòng quay và người tuyết cùng nhảy múa', color: '#ffd278', rgb: '255, 210, 120', push: 3.2 },
+    mood: { kicker: 'Cử chỉ OK · Đổi thời khắc', title: 'Đổi màu đêm đông', subtitle: 'Trời đêm và đồng tuyết đang đổi màu', color: '#9ee8ff', rgb: '158, 232, 255', push: 1.2 },
+    prayer: { kicker: 'Chắp hai tay · Ánh sáng ban phước', title: 'An vui', subtitle: 'Ánh vàng phủ xuống cây, mong mọi điều ước thành hiện thực', color: '#ffe6a3', rgb: '255, 230, 163', push: 4.5 },
+    gazebo: { kicker: 'Đình ước nguyện cực quang · Tinh bàn cộng hưởng', title: 'Tiếng vọng pha lê', subtitle: 'Tinh bàn ngân vang trên hồ băng, hãy viết điều ước Giáng sinh', color: '#8eeeff', rgb: '142, 238, 255', push: 1.5 },
   };
 
   let treeShowHoldUntil = 0;
@@ -1317,7 +1368,7 @@ function init() {
     state.gathering = false;
     tree.setFormation('galaxy');
     state.pulse = Math.max(state.pulse, 0.78);
-    sceneState.textContent = '形态变幻 · 三臂旋转星河星云';
+    sceneState.textContent = 'Biến hình · Ngân hà xoáy ba nhánh';
     setActiveMagic('scatter');
     audio.play('scatter');
   }
@@ -1327,7 +1378,7 @@ function init() {
     state.gathering = true;
     tree.setFormation('tree');
     state.pulse = Math.max(state.pulse, 0.72);
-    sceneState.textContent = '形态归位 · 万星重聚圣诞树';
+    sceneState.textContent = 'Trở về hình cũ · Sao tụ lại thành cây thông';
     setActiveMagic('gather');
     audio.play('gather');
   }
@@ -1337,7 +1388,7 @@ function init() {
     environment.trigger('finale', simT);
     state.pulse = 1;
     state.sleighSignal = 1;
-    sceneState.textContent = '整片天空正在庆祝';
+    sceneState.textContent = 'Cả bầu trời đang ăn mừng';
     setActiveMagic('fireworks');
     audio.play('firework');
   }
@@ -1350,7 +1401,7 @@ function init() {
     expansion.trigger('carousel');
     fireworks.spectacle(simT);
     state.pulse = 1;
-    sceneState.textContent = '极地列车派对模式已开启';
+    sceneState.textContent = 'Đã bật tiệc tàu Bắc Cực';
     setActiveMagic('party');
     audio.play('firework');
   }
@@ -1364,7 +1415,7 @@ function init() {
     landmarks.triggerParty();
     state.pulse = 1;
     state.meteorStart = simT;
-    sceneState.textContent = '圣光降临 · 万愿平安喜乐';
+    sceneState.textContent = 'Ánh sáng giáng trần · Chúc mọi người bình an và vui vẻ';
     setActiveMagic('prayer');
     audio.play('star');
   }
@@ -1382,7 +1433,7 @@ function init() {
     environment.trigger('snow', simT);
     state.moonPulse = 1;
     state.pulse = Math.max(state.pulse, 0.55);
-    sceneState.textContent = '千万片雪花正在月光下起舞';
+    sceneState.textContent = 'Muôn bông tuyết múa dưới trăng';
     setActiveMagic('snow');
     audio.play('wind');
   }
@@ -1391,7 +1442,7 @@ function init() {
     if (simT - lastSleighTrigger < 4) return;
     lastSleighTrigger = simT;
     state.sleighSignal = 1;
-    sceneState.textContent = '圣诞雪橇正穿过星河';
+    sceneState.textContent = 'Xe trượt tuyết băng qua ngân hà';
     setActiveMagic('sleigh');
     audio.play('wind');
   }
@@ -1412,14 +1463,14 @@ function init() {
     rotationOffset.setFromSpherical(rotationSpherical);
     camera.position.copy(controls.target).add(rotationOffset);
     controls.update();
-    if (fromGesture) sceneState.textContent = '单指旋转 · 正在环绕奇境';
+    if (fromGesture) sceneState.textContent = 'Xoay bằng một ngón · Đang dạo quanh';
   }
 
   function startHandRotation() {
     handRotating = true;
     autoRotateUntil = -100;
     cameraTransition = null;
-    sceneState.textContent = '单指旋转 · 移动食指环绕镜头';
+    sceneState.textContent = 'Xoay bằng một ngón · Di chuyển ngón trỏ để xoay';
     setActiveMagic('rotate');
   }
 
@@ -1427,22 +1478,22 @@ function init() {
     handRotating = false;
     autoRotateUntil = simT + 8;
     cameraTransition = null;
-    sceneState.textContent = '旋转巡游 · 八秒环绕奇境';
+    sceneState.textContent = 'Dạo quanh · Ngắm toàn cảnh trong tám giây';
     setActiveMagic('rotate');
     audio.play('wind');
   }
 
   function triggerWishStorm(customWish = null) {
     state.scatterTarget = 1;
-    tree.setFormation('helix');
+    if (!viewerOnly || tree.getFormation() !== 'helix') tree.setFormation('helix');
     details.triggerWish(simT);
     environment.trigger('finale', simT);
     details.lanterns.forEach((lantern, index) => {
       if (index % 2 === 0) fireworks.burstAt(simT, lantern.position, index % 4 === 0 ? 0xffd37a : 0xffa88c, 0.34);
     });
     state.pulse = Math.max(state.pulse, 0.85);
-    sceneState.textContent = customWish ? `心愿升空 · ${customWish}` : '十二盏心愿灯正在飞向星空';
-    setActiveMagic('wish', null, customWish ? `「${customWish}」` : null);
+    sceneState.textContent = customWish ? `Điều ước bay cao · ${customWish}` : 'Mười hai đèn trời đang bay lên';
+    setActiveMagic('wish', null, customWish ? `“${customWish}”` : null);
     audio.play('firework');
   }
 
@@ -1470,14 +1521,14 @@ function init() {
     if (grabbedIndex >= 0) return;
     const index = nearestFloating(x, y);
     if (index < 0) {
-      showToast('试着靠近一束浮动星光', '在水晶、星星或装饰球附近捏合，就能将它摘下。');
+      showToast('Hãy đến gần một đốm sao', 'Chụm ngón gần pha lê, sao hoặc quả châu để hái.');
       return;
     }
     grabbedIndex = index;
     tree.grab(index, handToWorld(x, y));
     audio.play('pinch');
     setActiveMagic('pinch', tree.floating[index].position);
-    sceneState.textContent = '水晶已落在你的掌心';
+    sceneState.textContent = 'Pha lê nằm trong tay bạn';
   }
 
   function endPinch() {
@@ -1487,7 +1538,7 @@ function init() {
     fireworks.burstAt(simT, object.position, 0x9edff0, 0.35);
     setActiveMagic('release', object.position);
     grabbedIndex = -1;
-    sceneState.textContent = '星光已经轻轻释放';
+    sceneState.textContent = 'Đã nhẹ nhàng thả sao';
   }
 
   function isPhotoGestureMode() {
@@ -1511,7 +1562,7 @@ function init() {
       document.getElementById('camera-close').hidden = !active;
       document.getElementById('camera-placeholder').hidden = active || status === 'loading';
       enable.disabled = status === 'loading';
-      enable.querySelector('span').textContent = status === 'loading' ? '初始化手势…' : status === 'error' ? '重试手势' : '手势摄像头';
+      enable.querySelector('span').textContent = status === 'loading' ? 'Đang khởi động…' : status === 'error' ? 'Thử lại' : 'Camera cử chỉ';
       if (!active) {
         handCursor.hidden = true;
         handPhotoId = null;
@@ -1522,7 +1573,7 @@ function init() {
     onMessage(message) {
       document.getElementById('camera-message').textContent = message;
       if (document.getElementById('camera-panel').classList.contains('error')) {
-        showToast('摄像头手势提示', message, 5200);
+        showToast('Gợi ý cử chỉ', message, 5200);
       }
     },
     onTracking(label) {
@@ -1537,13 +1588,13 @@ function init() {
       handCursor.style.left = `${clamp(data.x, 0.04, 0.96) * window.innerWidth}px`;
       handCursor.style.top = `${clamp(data.y, 0.08, 0.88) * window.innerHeight}px`;
       handCursor.dataset.gesture = data.gesture;
-      handCursor.querySelector('strong').textContent = handPhotoId ? '👌 OK 再松开 · 打开照片' : data.label;
+      handCursor.querySelector('strong').textContent = handPhotoId ? '👌 OK rồi thả · Mở ảnh' : data.label;
     },
     onGesture(name, hand, previous) {
       if (document.body.classList.contains('letter-open')) return;
-      if (spell.isActive()) return; // the 五行天降 cinematic owns the scene while it plays
+      if (spell.isActive()) return; // the Ngũ hành giáng thế cinematic owns the scene while it plays
       handRotating = name === 'point';
-      // ✊ is reserved for the 五行天降 spell (draw two circles) and never touches photos or other magic
+      // ✊ is reserved for the Ngũ hành giáng thế spell (draw two circles) and never touches photos or other magic
       if (name === 'fist') return;
       const inPhotoMode = isPhotoGestureMode();
       const viewerOpen = !document.getElementById('photo-viewer').hidden;
@@ -1555,7 +1606,7 @@ function init() {
       if (name === 'ok') {
         okPhotoArmed = inPhotoMode || viewerOpen || Boolean(handPhotoId);
         if (okPhotoArmed) {
-          sceneState.textContent = viewerOpen ? '松开 OK · 关闭照片' : '松开 OK · 打开照片';
+          sceneState.textContent = viewerOpen ? 'Thả tay OK · Đóng ảnh' : 'Thả tay OK · Mở ảnh';
           return;
         }
         cycleMood();
@@ -1604,13 +1655,13 @@ function init() {
       cameraTransition = null;
       controls.autoRotate = false;
       rotateCamera(deltaX * 1.45, deltaY * 1.25, true);
-      sceneState.textContent = '单指环绕视角中 · 移动食指 360° 环绕';
+      sceneState.textContent = 'Đang xoay bằng một ngón · Rê ngón trỏ để xoay 360°';
     },
     onWind(value) {
       state.windTarget = value;
       if (!isPhotoGestureMode() && Math.abs(value) > 0.75 && simT - lastWindMagic > 4) {
         lastWindMagic = simT;
-        sceneState.textContent = '冬夜之风正在追随你的手掌';
+        sceneState.textContent = 'Gió đông theo tay bạn';
         setActiveMagic('wind');
       }
     },
@@ -1641,7 +1692,7 @@ function init() {
       state.pulse = 0.35;
       audio.play('wind');
       setActiveMagic('wind');
-      sceneState.textContent = '冬夜之风正在回应你';
+      sceneState.textContent = 'Gió đông đang đáp lời';
     } else if (name === 'pinch') {
       if (autoPinch) { tree.release(autoPinch.index); autoPinch = null; }
       const index = Math.floor((simT / 3) % tree.floating.length);
@@ -1649,7 +1700,7 @@ function init() {
       tree.grab(index, tree.floating[index].position);
       setActiveMagic('pinch', tree.floating[index].position);
       audio.play('pinch');
-      sceneState.textContent = '水晶已落在你的掌心';
+      sceneState.textContent = 'Pha lê nằm trong tay bạn';
     }
   }
 
@@ -1670,7 +1721,7 @@ function init() {
   cinemaExit.addEventListener('click', () => setCinemaMode(false));
 
   // Mood preset buttons
-  document.querySelectorAll('[data-mood]').forEach((btn) => {
+  document.querySelectorAll('button[data-mood]').forEach((btn) => {
     btn.addEventListener('click', () => setMood(btn.dataset.mood));
   });
 
@@ -1679,7 +1730,7 @@ function init() {
   }));
   document.getElementById('camera-enable').addEventListener('click', () => gesture.start());
   document.getElementById('camera-close').addEventListener('click', () => gesture.stop());
-  // 摄像头预览：默认“仅骨骼”（隐私优先），可切换为“人物 + 骨骼”。
+  // Camera mặc định hiện khớp tay” (Ưu tiên riêng tư), Có thể hiện người + Khớp tay”.
   const cameraPreviewButtons = document.querySelectorAll('.camera-preview-switch [data-preview]');
   function setCameraPreview(mode) {
     const next = mode === 'person' ? 'person' : 'skeleton';
@@ -1699,17 +1750,17 @@ function init() {
   wandButton.addEventListener('click', () => {
     const enabled = wandButton.getAttribute('aria-pressed') !== 'true';
     wandButton.setAttribute('aria-pressed', String(enabled));
-    wandButton.setAttribute('aria-label', enabled ? '关闭指针魔法' : '开启指针魔法');
-    wandButton.dataset.tooltip = `指针魔法 · ${enabled ? '已开启' : '已关闭'}`;
+    wandButton.setAttribute('aria-label', enabled ? 'Tắt con trỏ phép' : 'Bật con trỏ phép');
+    wandButton.dataset.tooltip = `Con trỏ phép · ${enabled ? 'Đã bật' : 'Đã tắt'}`;
     pointerMagic.setEnabled(enabled);
-    showToast(enabled ? '指针已经变成魔法棒' : '指针魔法暂时休息', enabled ? '移动指针留下星尘，按下画面释放更明亮的魔法。' : '拖动、缩放和其他互动仍然可以正常使用。');
+    showToast(enabled ? 'Con trỏ đã hóa đũa phép' : 'Đũa phép tạm nghỉ', enabled ? 'Rê chuột để rắc bụi sao, nhấn để phép thuật sáng hơn.' : 'Bạn vẫn có thể kéo, thu phóng và tương tác bình thường.');
   });
 
   const soundButton = document.getElementById('sound-toggle');
   soundButton.addEventListener('click', () => {
     const enabled = soundButton.getAttribute('aria-pressed') !== 'true';
     soundButton.setAttribute('aria-pressed', String(enabled));
-    soundButton.setAttribute('aria-label', enabled ? '关闭音效' : '开启音效');
+    soundButton.setAttribute('aria-label', enabled ? 'Tắt âm thanh' : 'Bật âm thanh');
     audio.setSound(enabled);
     if (enabled) audio.play('star');
   });
@@ -1717,7 +1768,7 @@ function init() {
   musicButton.addEventListener('click', () => {
     const enabled = musicButton.getAttribute('aria-pressed') !== 'true';
     musicButton.setAttribute('aria-pressed', String(enabled));
-    musicButton.setAttribute('aria-label', enabled ? '关闭圣诞音乐' : '开启圣诞音乐');
+    musicButton.setAttribute('aria-label', enabled ? 'Tắt nhạc Giáng sinh' : 'Bật nhạc Giáng sinh');
     audio.setMusic(enabled);
   });
   document.getElementById('fullscreen-toggle').addEventListener('click', async () => {
@@ -1725,11 +1776,11 @@ function init() {
       if (document.fullscreenElement) await document.exitFullscreen();
       else await document.documentElement.requestFullscreen();
     } catch {
-      showToast('暂时无法进入全屏', '浏览器限制了全屏显示，你仍然可以继续体验奇境。');
+      showToast('Chưa thể mở toàn màn hình', 'Trình duyệt đã giới hạn toàn màn hình. Bạn vẫn có thể tiếp tục.');
     }
   });
   document.addEventListener('fullscreenchange', () => {
-    document.getElementById('fullscreen-toggle').setAttribute('aria-label', document.fullscreenElement ? '退出全屏' : '进入全屏');
+    document.getElementById('fullscreen-toggle').setAttribute('aria-label', document.fullscreenElement ? 'Thoát toàn màn hình' : 'Toàn màn hình');
   });
 
   function setCameraView(name, notify = false) {
@@ -1769,22 +1820,22 @@ function init() {
     document.body.classList.toggle('heartwall-mode', name === 'heartwall');
     moveCameraToView(view);
     const chapterNames = {
-      panorama: '奇境全景',
-      photos: '3D 悬浮画廊',
-      heartwall: '3D 照片玫瑰金爱心墙',
-      colonnade: '北极冰晶回廊',
-      gazebo: '冰晶许愿亭',
-      train: '极地蒸汽列车',
-      ferris: '极光摩天轮',
-      carousel: '圣诞旋转木马',
-      star: '伯利恒水晶星尖',
-      gifts: '树下心愿礼物',
+      panorama: 'Toàn cảnh',
+      photos: 'Phòng ảnh nổi 3D',
+      heartwall: 'Trái tim ảnh 3D vàng hồng',
+      colonnade: 'Hành lang băng',
+      gazebo: 'Đình ước nguyện',
+      train: 'Tàu hơi nước Bắc Cực',
+      ferris: 'Vòng quay cực quang',
+      carousel: 'Đu quay ngựa gỗ',
+      star: 'Sao Bethlehem',
+      gifts: 'Quà dưới cây',
     };
-    sceneState.textContent = `镜头 · ${chapterNames[name] || name}`;
+    sceneState.textContent = `Góc máy · ${chapterNames[name] || name}`;
     document.querySelectorAll('[data-camera]').forEach((button) => button.classList.toggle('active', button.dataset.camera === name));
     updatePhotoGestureGuide();
     audio.play('ui');
-    if (notify) showToast('回到圣诞奇境', '电影般的全景镜头已经恢复。');
+    if (notify) showToast('Về xứ sở Giáng sinh', 'Đã khôi phục góc nhìn toàn cảnh.');
   }
   document.getElementById('reset-camera').addEventListener('click', () => setCameraView('panorama', true));
   document.querySelectorAll('[data-camera]').forEach((button) => button.addEventListener('click', () => {
@@ -1827,6 +1878,7 @@ function init() {
     }
   });
   document.addEventListener('keydown', (event) => {
+    if (viewerOnly) return;
     if (event.key === 'Escape' && sleighRide.isActive() && settings.hidden && wishModal.hidden) {
       event.preventDefault();
       setSleighRide(false);
@@ -1881,23 +1933,23 @@ function init() {
     controls.autoRotate = false;
   });
 
-  // ========== 4 档画质渲染管线与实时画质胶囊 ==========
-  // 以“渲染像素预算”控制成本，而不是只看 DPR 上限：
-  //  - Mac Retina 的 CSS 分辨率本身已很高，1.0x 就是清晰原生像素；再乘 1.4/1.85 会直接压垮 GPU。
-  //  - 4K/超宽屏也能被预算自动限制，避免窗口越大越卡。
+  // ========== 4 mức chất lượng hình ảnh ==========
+  // Giới hạn số điểm ảnh dựa trên DPR ngưỡng
+  //  - Mac Retina của CSS độ phân giải đã cao1.0x đã đủ nét, nhân thêm 1.4/1.85 sẽ gây quá tải GPU.
+  //  - 4K/Giới hạn tự động cho màn hình siêu rộng.
   const DPR_CAPS = {
     silicon: { ultra: 1.8, high: 1.5, medium: 1.15, low: 0.9 },
     mac: { ultra: 1.5, high: 1.25, medium: 1.0, low: 0.8 },
     default: { ultra: 1.85, high: 1.4, medium: 1.15, low: 1.0 },
   };
   const PIXEL_BUDGETS = {
-    // 动态分辨率（dynResScale）会在掉帧时先平滑降低像素数，所以这里可以把清晰度上限放得更高。
+    // Độ phân giải động (dynResScale)Giảm dần số điểm ảnh khi mất khung hình.
     silicon: { ultra: 2250000, high: 1800000, medium: 1300000, low: 950000 },
     mac: { ultra: 1500000, high: 1300000, medium: 950000, low: 700000 },
     default: { ultra: 3300000, high: 2600000, medium: 1800000, low: 1100000 },
   };
-  // Mac 上任何 MSAA 的带宽成本都远高于 FXAA+CAS；用 1x CSS + FXAA + 锐化保持清晰，
-  // 这样“电影超清”也能稳定 60，而不是 2.4M 像素 + 11 灯导致的 30 帧。
+  // Mac trên mọi MSAA chi phí băng thông cao hơn FXAA+CAS. Dùng 1x CSS + FXAA + để làm nét
+  // giữ mức điện ảnh ổn định 60, thay vì 2.4M điểm ảnh + 11 đèn gây ra 30 khung hình.
   const MSAA_SAMPLES = {
     silicon: { ultra: 0, high: 0, medium: 0, low: 0 },
     mac: { ultra: 0, high: 0, medium: 0, low: 0 },
@@ -1905,23 +1957,23 @@ function init() {
   };
   const perfProfile = isAppleSilicon ? 'silicon' : isMac ? 'mac' : 'default';
   const QUALITY_PRESETS = {
-    ultra: { label: '电影超清', maxDpr: DPR_CAPS[perfProfile].ultra, pixelBudget: PIXEL_BUDGETS[perfProfile].ultra, msaa: MSAA_SAMPLES[perfProfile].ultra, streaks: true, rays: true, bloomStr: 0.38, bloomRad: 0.54, bloomThr: 1.16, streakStr: 0.30, subTier: 'high', spec: '全细节 · 丁达尔光束与变形眩光全开 · 60 帧稳定优先' },
-    high: { label: '高画质', maxDpr: DPR_CAPS[perfProfile].high, pixelBudget: PIXEL_BUDGETS[perfProfile].high, msaa: MSAA_SAMPLES[perfProfile].high, streaks: true, rays: true, bloomStr: 0.36, bloomRad: 0.52, bloomThr: 1.18, streakStr: 0.28, subTier: 'high', spec: '全细节 · 电影级泛光与光束 · 60 帧稳定' },
-    medium: { label: '均衡流畅', maxDpr: DPR_CAPS[perfProfile].medium, pixelBudget: PIXEL_BUDGETS[perfProfile].medium, msaa: MSAA_SAMPLES[perfProfile].medium, streaks: true, rays: false, bloomStr: 0.30, bloomRad: 0.44, bloomThr: 1.20, streakStr: 0.20, subTier: 'medium', spec: 'FXAA · 稳定 60 帧优先 · 保留电影泛光' },
-    low: { label: '极速节能', maxDpr: DPR_CAPS[perfProfile].low, pixelBudget: PIXEL_BUDGETS[perfProfile].low, msaa: MSAA_SAMPLES[perfProfile].low, streaks: false, rays: false, bloomStr: 0.24, bloomRad: 0.36, bloomThr: 1.24, streakStr: 0.0, subTier: 'low', spec: 'FXAA · 低像素预算快速渲染 · 轻量化粒子与装饰' },
+    ultra: { label: 'Điện ảnh', maxDpr: DPR_CAPS[perfProfile].ultra, pixelBudget: PIXEL_BUDGETS[perfProfile].ultra, msaa: MSAA_SAMPLES[perfProfile].ultra, streaks: true, rays: true, bloomStr: 0.38, bloomRad: 0.54, bloomThr: 1.16, streakStr: 0.30, subTier: 'high', spec: 'Đầy đủ chi tiết · Bật tia sáng và lóe sáng · 60 Ưu tiên ổn định' },
+    high: { label: 'Cao', maxDpr: DPR_CAPS[perfProfile].high, pixelBudget: PIXEL_BUDGETS[perfProfile].high, msaa: MSAA_SAMPLES[perfProfile].high, streaks: true, rays: true, bloomStr: 0.36, bloomRad: 0.52, bloomThr: 1.18, streakStr: 0.28, subTier: 'high', spec: 'Đầy đủ chi tiết · Quầng sáng và tia sáng điện ảnh · 60 FPS ổn định' },
+    medium: { label: 'Cân bằng', maxDpr: DPR_CAPS[perfProfile].medium, pixelBudget: PIXEL_BUDGETS[perfProfile].medium, msaa: MSAA_SAMPLES[perfProfile].medium, streaks: true, rays: false, bloomStr: 0.30, bloomRad: 0.44, bloomThr: 1.20, streakStr: 0.20, subTier: 'medium', spec: 'FXAA · Ổn định 60 FPS ưu tiên · Giữ quầng sáng' },
+    low: { label: 'Tiết kiệm', maxDpr: DPR_CAPS[perfProfile].low, pixelBudget: PIXEL_BUDGETS[perfProfile].low, msaa: MSAA_SAMPLES[perfProfile].low, streaks: false, rays: false, bloomStr: 0.24, bloomRad: 0.36, bloomThr: 1.24, streakStr: 0.0, subTier: 'low', spec: 'FXAA · Kết xuất nhanh với ít điểm ảnh · Giảm hạt và trang trí' },
   };
   const QUALITY_ORDER = ['ultra', 'high', 'medium', 'low'];
   const qualityPill = document.getElementById('quality-pill');
   const qualityPillTier = document.getElementById('quality-pill-tier');
   const qualityPillFps = document.getElementById('quality-pill-fps');
 
-  // 点光源预算：每个 MeshStandard/Physical 片元都要循环所有点光源。
-  // Mac 原生 Metal 路径下，11 个点光源足以把 1440p 从 60 帧拖到 20 帧；
-  // 因此默认只保留“树芯 + 树内暖灯 + 列车/许愿亭”5 盏，烟花/魔法/展台改由自发光+泛光贴片表达。
+  // Số đèn điểm mỗi MeshStandard/Physical mảnh phải duyệt mọi đèn điểm.
+  // Mac Gốc Metal khi chạy11 đèn điểm có thể kéo 1440p từ 60 FPS xuống 20 FPS
+  // nên chỉ giữ lõi cây + đèn ấm trong cây + Tàu/đình ước nguyện”5 đèn, pháo hoa/Phép thuật/bệ dùng vật liệu tự phát sáng+và quầng sáng.
   const scenePointLights = [];
   scene.traverse((object) => { if (object.isPointLight) scenePointLights.push(object); });
-  // 所有画质档统一只用 3 盏核心点光源：避免切换画质/进入探索时改变灯光数量，
-  // 从而触发全场景 Shader 重编译造成“运行中卡顿”。装饰灯由自发光与泛光表达。
+  // Mọi mức đều dùng 3 đèn chính để tránh đổi số đèn khi đổi chất lượng/hay vào chế độ khám phá
+  // dẫn tới Shader biên dịch lại gây giật. Đèn trang trí tự phát sáng.
   const LIGHT_ROLES = {
     ultra: { core: true, landmark: false, optional: false, fx: false, explore: false },
     high: { core: true, landmark: false, optional: false, fx: false, explore: false },
@@ -1937,7 +1989,7 @@ function init() {
     }
   }
 
-  // 动态分辨率：在降档之前先在 0.72~1.0 之间平滑调节像素预算，画面不会突然“跳档”。
+  // Trước khi hạ mức, điều chỉnh điểm ảnh trong khoảng 0.72~1.0 để chuyển mượt”.
   let dynResScale = 1;
   let fastResStreak = 0;
   const DYN_RES_MIN = 0.66;
@@ -1959,7 +2011,7 @@ function init() {
     // Behind the opening letter the scene is only a soft backdrop: render it at a fraction of the
     // resolution. The bilinear upscale reads as a dreamy depth-of-field blur and costs almost nothing.
     const ratio = Math.min(nativeDpr, preset.maxDpr, budgetRatio) * letterResScale;
-    // 极小的下限防止超宽屏/5K 下分辨率掉到不可读；正常窗口不会触发。
+    // Ngưỡng tối thiểu tránh màn hình rộng/5K bị mờ chữ, không ảnh hưởng cửa sổ thường.
     return Math.max(0.35, Math.min(ratio, preset.maxDpr));
   }
 
@@ -1986,7 +2038,7 @@ function init() {
     applyRenderResolution(preset);
     scenePass.setSamples(preset.msaa);
     fxaa.enabled = preset.msaa === 0;
-    // 轻度 CAS 锐化始终开启：MSAA 下恢复微对比，FXAA 下抵消抗锯齿带来的发虚
+    // Nhẹ CAS luôn làm nétMSAA khôi phục tương phảnFXAA bù độ mờ do khử răng cưa
     filmFinish.uniforms.uSharpness.value = (preset.msaa === 0 ? 0.52 : 0.2) + (1 - dynResScale) * 0.6;
     lens.enableStreaks = preset.streaks;
     lens.enableRays = preset.rays;
@@ -1998,7 +2050,7 @@ function init() {
       moonKey.shadow.mapSize.set(shadowSize, shadowSize);
       moonKey.shadow.map?.dispose();
       moonKey.shadow.map = null;
-      // 只有阴影贴图尺寸真正变化时才重绘阴影；切换高画质/超清不触发整帧阴影 Pass，避免卡顿
+      // Chỉ vẽ lại bóng khi đổi kích thước bản đồ bóng/mức siêu nét không vẽ lại toàn bộ Pass, tránh giật
       renderer.shadowMap.needsUpdate = true;
     }
     bloom.enabled = true;
@@ -2009,6 +2061,7 @@ function init() {
     bloomBaseThreshold = preset.bloomThr;
     applyLightBudget(qualityTier);
     tree.setQuality(preset.subTier);
+    starHeart?.setQuality(preset.subTier);
     environment.setQuality(preset.subTier);
     festival.setQuality(preset.subTier);
     sleighRide.setQuality(preset.subTier);
@@ -2020,7 +2073,7 @@ function init() {
     if (qualityPillTier) qualityPillTier.textContent = preset.label;
     lastQualityChange = performance.now();
     if (notify) {
-      showToast(`画面品质 · ${preset.label}`, preset.spec, 3200);
+      showToast(`Hình ảnh · ${preset.label}`, preset.spec, 3200);
       audio.play('ui');
     }
   }
@@ -2036,11 +2089,11 @@ function init() {
     if (sel) sel.value = nextTier;
     applyQuality(nextTier, true);
   });
-  // 初始档位：Apple Silicon 从 high（像素预算已限制到约 1.55M）起步；旧 Mac 从 medium 起步。
-  // 默认“电影超清”。动态分辨率（0.6~1.0）会先吸收掉帧，只有仍然明显掉帧时才自动降档。
+  // Mức ban đầuApple Silicon từ high (Số điểm ảnh giới hạn khoảng 1.55M)khởi đầu, máy cũ Mac từ medium khởi đầu.
+  // Mặc định điện ảnh, độ phân giải động (0.6~1.0)giảm trước khi hạ chất lượng.
   applyQuality(isLowPowerMac ? 'high' : 'ultra', false);
 
-  // ========== GTA 开放世界探索、装备轮盘、战斗与地标互动系统 ==========
+  // ========== GTA Khám phá, trang bị, chiến đấu và tương tác ==========
   const exploreToggle = document.getElementById('explore-toggle');
   const gtaActionHud = document.getElementById('gta-action-hud');
   const gtaWeaponBar = document.getElementById('gta-weapon-bar');
@@ -2101,8 +2154,8 @@ function init() {
       if (ev.label) sceneState.textContent = `${ev.label} · +${ev.points}`;
     } else if (ev.type === 'stars') {
       gtaStarNodes.forEach((star, i) => star.classList.toggle('lit', i < ev.stars));
-      const rankTitles = ['', '极地新星 ★', '霜刃游侠 ★★', '极光猎手 ★★★', '北极守护者 ★★★★', '冬夜传奇 ★★★★★'];
-      showToast(`传奇声望晋升 · ${rankTitles[ev.stars] || ''}`, '全谷烟花与极光正为你的英姿喝彩！', 3600);
+      const rankTitles = ['', 'Tân tinh ★', 'Hiệp sĩ băng ★★', 'Thợ săn cực quang ★★★', 'Hộ vệ Bắc Cực ★★★★', 'Huyền thoại đêm đông ★★★★★'];
+      showToast(`Thăng hạng · ${rankTitles[ev.stars] || ''}`, 'Pháo hoa và cực quang khắp thung lũng chúc mừng bạn!', 3600);
       if (ev.stars >= 3) fireworks.spectacle(simT);
       if (ev.stars >= 5) {
         grandArch.triggerPalace();
@@ -2148,16 +2201,16 @@ function init() {
     if (interactPrompt) interactPrompt.hidden = true;
     if (enabled) {
       updateWeaponUI(openWorld.getWeapon(), openWorld.getWeaponIndex());
-      sceneState.textContent = '开放世界 · 自由探索与战斗';
-      showToast('已进入开放世界探索模式', 'WASD 移动 · 左键攻击 · 右键瞄准 · Q 装备轮盘 · E 互动地标', 4200);
+      sceneState.textContent = 'Thế giới mở · Khám phá và chiến đấu';
+      showToast('Đã vào chế độ khám phá', 'WASD Di chuyển · Chuột trái tấn công · Chuột phải ngắm · Q Vòng chọn · E Tương tác', 4200);
       audio.play('star');
     } else {
       setCameraView('panorama');
-      sceneState.textContent = '奇境全景 · 电影视角';
+      sceneState.textContent = 'Toàn cảnh · Góc phim';
     }
   }
 
-  // ---------------- 圣诞树换装（自动轮换） ----------------
+  // ---------------- Trang trí cây thông (Tự đổi) ----------------
   const TREE_THEME_ORDER = ['classic', 'ice', 'gold', 'sakura', 'aurora'];
   const treeThemeAutoEl = document.getElementById('tree-theme-auto');
   let treeThemeAuto = true;
@@ -2174,8 +2227,8 @@ function init() {
     }
     state.pulse = Math.max(state.pulse, 0.9);
     if (notify) {
-      if (sleighRide.isActive()) sleighShout(`圣诞树换装 · ${theme.label}`);
-      else showToast(`圣诞树换装 · ${theme.label}`, '整棵树的针叶、灯串与挂饰正在重新着色。', 2800);
+      if (sleighRide.isActive()) sleighShout(`Trang trí cây thông · ${theme.label}`);
+      else showToast(`Trang trí cây thông · ${theme.label}`, 'Lá thông, dây đèn và đồ trang trí đang đổi màu.', 2800);
       audio.play('star');
     }
   }
@@ -2187,16 +2240,16 @@ function init() {
     treeThemeAuto = treeThemeAutoEl.checked;
     nextTreeThemeAt = simT + 12;
   });
-  // ---------------- 圣诞树形态秀（自动轮播：星河 / 爱心 / 双螺旋 / 派对） ----------------
+  // ---------------- Cây thông biến hình (Tự chuyển từ ngân hà / Trái tim / Xoắn kép / Tiệc) ----------------
   const TREE_SHOW = [
-    { form: 'tree', scatter: 0, hold: 14, label: '璀璨圣诞树' },
-    { form: 'galaxy', scatter: 1, hold: 10, label: '三臂旋转星河' },
-    { form: 'tree', scatter: 0, hold: 12, label: '万星重聚圣诞树' },
-    { form: 'heart', scatter: 1, hold: 10, label: '星光 3D 爱心' },
-    { form: 'tree', scatter: 0, hold: 12, label: '璀璨圣诞树' },
-    { form: 'helix', scatter: 1, hold: 10, label: '极光双螺旋' },
-    { form: 'tree', scatter: 0, hold: 12, label: '璀璨圣诞树' },
-    { form: 'party', scatter: 0, hold: 10, label: '霓虹派对树' },
+    { form: 'tree', scatter: 0, hold: 14, label: 'Cây thông rực rỡ' },
+    { form: 'galaxy', scatter: 1, hold: 10, label: 'Ngân hà ba nhánh' },
+    { form: 'tree', scatter: 0, hold: 12, label: 'Sao tụ lại thành cây thông' },
+    { form: 'heart', scatter: 1, hold: 10, label: 'Trái tim ánh sao 3D' },
+    { form: 'tree', scatter: 0, hold: 12, label: 'Cây thông rực rỡ' },
+    { form: 'helix', scatter: 1, hold: 10, label: 'Cực quang xoắn kép' },
+    { form: 'tree', scatter: 0, hold: 12, label: 'Cây thông rực rỡ' },
+    { form: 'party', scatter: 0, hold: 10, label: 'Cây thông neon' },
   ];
   let treeShowIdx = 0;
   let treeShowNext = 0;
@@ -2214,15 +2267,15 @@ function init() {
     state.pulse = Math.max(state.pulse, 0.7);
     if (step.form === 'party') { landmarks.triggerParty(); expansion.trigger('carousel'); }
     if (step.form !== 'tree') {
-      if (sleighRide.isActive()) sleighShout(`圣诞树变身 · ${step.label}`);
-      else sceneState.textContent = `圣诞树变身 · ${step.label}`;
+      if (sleighRide.isActive()) sleighShout(`Biến hình cây · ${step.label}`);
+      else sceneState.textContent = `Biến hình cây · ${step.label}`;
       audio.play(step.form === 'galaxy' ? 'scatter' : 'star');
     } else if (!sleighRide.isActive()) {
-      sceneState.textContent = `形态归位 · ${step.label}`;
+      sceneState.textContent = `Trở về hình cũ · ${step.label}`;
     }
   }
 
-  // ---------------- 五行天降 · 手势彩蛋（握拳画圈 → 张开五指） ----------------
+  // ---------------- Ngũ hành giáng thế · Bí mật cử chỉ (Nắm tay vẽ vòng → Xòe năm ngón) ----------------
   const spellFx = (() => {
     const wrap = document.createElement('div');
     wrap.id = 'spell-fx';
@@ -2230,12 +2283,12 @@ function init() {
       <div class="spell-vignette"></div>
       <div class="spell-flash"></div>
       <div class="spell-card"><i class="spell-slash"></i>
-        <small>— 圣诞秘术 · 终极奥义 —</small>
-        <strong><span>五</span><span>行</span><b>·</b><span>天</span><span>降</span></strong>
+        <small>— Phép Giáng sinh · Tuyệt chiêu —</small>
+        <strong><span>Ngũ</span><span>hành</span><b>·</b><span>giáng</span><span>thế</span></strong>
         <em>FIVE ELEMENTS · HEAVEN'S CHRISTMAS</em>
-        <div class="spell-runes"><span style="--c:#ff5a48">火</span><span style="--c:#ffb64a">土</span><span style="--c:#ffe48a">金</span><span style="--c:#5cc8ff">水</span><span style="--c:#6dff9e">木</span></div>
+        <div class="spell-runes"><span style="--c:#ff5a48">Hỏa</span><span style="--c:#ffb64a">Thổ</span><span style="--c:#ffe48a">Kim</span><span style="--c:#5cc8ff">Thủy</span><span style="--c:#6dff9e">Mộc</span></div>
       </div>
-      <div class="spell-charge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle class="spell-charge-arc" cx="50" cy="50" r="44"/></svg><span>画圈蓄力</span></div>`;
+      <div class="spell-charge"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="44"/><circle class="spell-charge-arc" cx="50" cy="50" r="44"/></svg><span>Vẽ vòng tụ lực</span></div>`;
     document.body.appendChild(wrap);
     return {
       wrap,
@@ -2253,7 +2306,7 @@ function init() {
     spellFx.charge.classList.toggle('armed', armed);
     spellFx.arc.style.strokeDashoffset = String(276.5 * (1 - Math.min(1, progress)));
     const turns = Math.min(2, progress * 2);
-    spellFx.label.textContent = armed ? '张开五指 · 释放！' : `握拳画圈 ${turns.toFixed(1)} / 2 圈`;
+    spellFx.label.textContent = armed ? 'Xòe năm ngón · Tung phép!' : `Nắm tay vẽ ${turns.toFixed(1)} / 2 vòng`;
     spellFx.charge.style.setProperty('--charge', String(Math.min(1, progress)));
     clearTimeout(spellChargeTimer);
     spellChargeTimer = setTimeout(() => spellFx.charge.classList.remove('show', 'armed'), armed ? 2600 : 900);
@@ -2322,7 +2375,7 @@ function init() {
     void spellFx.card.offsetWidth;
     spellFx.card.classList.add('show');
     spellFx.charge.classList.remove('show', 'armed');
-    sceneState.textContent = `${spell.mode.name} · 圣诞秘术发动`;
+    sceneState.textContent = `${spell.mode.name} · Phép Giáng sinh kích hoạt`;
     audio.play('whoosh');
     audio.play('scatter');
     if (fromGesture) gestureCastCount += 1;
@@ -2380,7 +2433,7 @@ function init() {
   let okPhotoArmed = false;
   let SPELL_FW = spell.getPalette();
   let lastStrikeSound = -1;
-  // ---- 秘术卷轴: pick which ultimate the fist-circle gesture (and X) unleashes
+  // ---- Sách phép: pick which ultimate the fist-circle gesture (and X) unleashes
   function applySpellModeUi() {
     const M = spell.mode;
     const card = spellFx.card;
@@ -2402,7 +2455,7 @@ function init() {
   }
   function setSpellMode(id) {
     const M = getSpellMode(id);
-    if (spell.isActive()) { sceneState.textContent = '秘术施放中 · 结束后再切换'; return false; }
+    if (spell.isActive()) { sceneState.textContent = 'Đang thi triển · Đợi kết thúc để đổi'; return false; }
     if (M.id === spell.mode.id) return true;
     const old = spell;
     spell = createFiveElementsSpell(scene, { mode: M.id });
@@ -2422,7 +2475,7 @@ function init() {
     box.innerHTML = SPELL_MODES.map((m, i) => {
       const [a, b, c] = [m.elements[0].color, m.elements[2].color, m.elements[4].color];
       return `<button type="button" data-spell-mode="${m.id}" aria-pressed="false" style="--s1:${a};--s2:${b};--s3:${c}">
-        <i aria-hidden="true"></i><span><b>${m.name}</b><small>${i + 1 === 1 ? '经典' : m.en.split(' · ')[0]}</small></span></button>`;
+        <i aria-hidden="true"></i><span><b>${m.name}</b><small>${i + 1 === 1 ? 'Cổ điển' : m.en.split(' · ')[0]}</small></span></button>`;
     }).join('');
     box.querySelectorAll('[data-spell-mode]').forEach((b) => b.addEventListener('click', () => {
       if (setSpellMode(b.dataset.spellMode)) audio.play('star');
@@ -2524,23 +2577,23 @@ function init() {
     controls.enabled = true;
     spellCamInit = false;
     setCameraView('panorama');
-    sceneState.textContent = '奇境全景 · 电影视角';
+    sceneState.textContent = 'Toàn cảnh · Góc phim';
   }
 
-  // ---------------- 星树之旅：雪橇绕树飞行时，圣诞树 / 照片爱心墙 / 礼花按航程依次上演 ----------------
+  // ---------------- Hành trình quanh cây sao, cây thông / Trái tim ảnh / và pháo hoa lần lượt xuất hiện ----------------
   // s = revolutions flown around the tree (loop 1: s 0–1 low & wide, loop 2: s 1–2 a little higher,
   // s 2–4 the widening spiral into the sky, s 4–5 the glide home).
   const TOUR_STEPS = [
     { at: 0.0, form: 'tree', scatter: 0, wall: false },
-    { at: 0.05, form: 'heart', scatter: 1, wall: true, title: '3D 照片玫瑰金爱心墙', sub: '我们的照片围成一颗心，正在为你跳动', fw: 'heart' },
-    { at: 0.36, form: 'galaxy', scatter: 1, wall: false, title: '圣诞树变身 · 三臂旋转星河', sub: '万颗星光从树上散开，绕着你旋转' },
-    { at: 0.6, form: 'helix', scatter: 1, wall: false, title: '圣诞树变身 · 极光双螺旋', sub: '' },
-    { at: 0.82, form: 'party', scatter: 0, wall: false, title: '圣诞树变身 · 霓虹派对树', sub: '旋转木马和小镇一起亮起来', party: true },
-    { at: 1.0, form: 'heart', scatter: 1, wall: true, title: '再看一眼 · 照片爱心墙', sub: '从高一点的地方看，整颗心都在发光', fw: 'heart' },
-    { at: 1.42, form: 'tree', scatter: 0, wall: false, title: '万星重聚 · 璀璨圣诞树', sub: '抬头——要飞向礼花盛开的夜空了' },
-    { at: 1.95, title: '星环升空', sub: '一圈比一圈更高，礼花在身边绽放', fw: 'sky' },
-    { at: 3.3, form: 'party', scatter: 0, title: '夜空之巅 · 礼花盛典', sub: '整个圣诞奇境就在你脚下', fw: 'crown', party: true },
-    { at: 3.75, form: 'tree', scatter: 0, title: '缓缓滑翔回家', sub: '圣诞树在下面等你' },
+    { at: 0.05, form: 'heart', scatter: 1, wall: true, title: 'Trái tim ảnh 3D vàng hồng', sub: 'Ảnh chúng mình kết thành trái tim đang đập vì bạn', fw: 'heart' },
+    { at: 0.36, form: 'galaxy', scatter: 1, wall: false, title: 'Biến hình cây · Ngân hà ba nhánh', sub: 'Muôn ánh sao tỏa từ cây và xoay quanh bạn' },
+    { at: 0.6, form: 'helix', scatter: 1, wall: false, title: 'Biến hình cây · Cực quang xoắn kép', sub: '' },
+    { at: 0.82, form: 'party', scatter: 0, wall: false, title: 'Biến hình cây · Cây thông neon', sub: 'Đu quay và thị trấn cùng sáng lên', party: true },
+    { at: 1.0, form: 'heart', scatter: 1, wall: true, title: 'Nhìn lần nữa · Trái tim ảnh', sub: 'Từ trên cao, cả trái tim bừng sáng', fw: 'heart' },
+    { at: 1.42, form: 'tree', scatter: 0, wall: false, title: 'Muôn sao hội tụ · Cây thông rực rỡ', sub: 'Ngước lên——Sắp bay giữa trời pháo hoa' },
+    { at: 1.95, title: 'Vòng sao bay lên', sub: 'Càng bay cao, pháo hoa càng nở rộ', fw: 'sky' },
+    { at: 3.3, form: 'party', scatter: 0, title: 'Đỉnh trời đêm · Hội pháo hoa', sub: 'Cả xứ sở Giáng sinh dưới chân bạn', fw: 'crown', party: true },
+    { at: 3.75, form: 'tree', scatter: 0, title: 'Lượn về nhà', sub: 'Cây thông đang chờ bên dưới' },
   ];
   let tourStep = -1;
   const TOUR_FW = [0xff7eb6, 0xffd478, 0x84ebff, 0x6ef5c4, 0xffa8d4, 0xc9a2ff];
@@ -2598,7 +2651,7 @@ function init() {
     setTreeTheme(TREE_THEME_ORDER[(i + 1) % TREE_THEME_ORDER.length]);
   }
 
-  // ---------------- 圣诞雪橇 · 环游夜空 ----------------
+  // ---------------- Xe trượt tuyết · Bay giữa trời đêm ----------------
   const sleighHud = document.getElementById('sleigh-hud');
   const sleighVignette = document.getElementById('sleigh-vignette');
   const sleighBanner = document.getElementById('sleigh-banner');
@@ -2610,7 +2663,7 @@ function init() {
     gifts: document.getElementById('sleigh-gifts'),
     view: document.getElementById('sleigh-view'),
   };
-  const SLEIGH_VIEWS = ['座位视角', '追随视角', '侧拍镜头', '环绕镜头'];
+  const SLEIGH_VIEWS = ['Góc lái', 'Bám theo', 'Góc bên', 'Góc xoay'];
   let sleighHudAcc = 0;
   let sleighBellAt = 0;
   let sleighBannerTimer = 0;
@@ -2657,8 +2710,8 @@ function init() {
       sleighBellAt = simT;
       audio.play('bells');
       audio.play('whoosh');
-      sceneState.textContent = '圣诞雪橇 · 环游夜空';
-      sleighShout('驯鹿们，出发！', sleighRide.getRoute().name === 'orbit' ? '先绕着圣诞树看它变身，再一圈圈飞向礼花夜空' : '坐稳啦 · 穿过星环，向奇境投下礼物');
+      sceneState.textContent = 'Xe trượt tuyết · Bay giữa trời đêm';
+      sleighShout('Tuần lộc ơi, đi nào!', sleighRide.getRoute().name === 'orbit' ? 'Bay quanh cây thông biến hình rồi bay lên giữa trời pháo hoa' : 'Ngồi vững nhé · Xuyên vòng sao và thả quà');
     } else {
       sleighRide.stop();
       sleighRide.setBoost(false);
@@ -2666,8 +2719,8 @@ function init() {
       controls.enabled = true;
       cameraTransition = null;
       setCameraView('panorama');
-      sceneState.textContent = '奇境全景 · 电影视角';
-      showToast('平稳降落', '驯鹿们带着雪橇继续巡游夜空，随时按 R 再次起飞。', 3200);
+      sceneState.textContent = 'Toàn cảnh · Góc phim';
+      showToast('Hạ cánh an toàn', 'Tuần lộc tiếp tục dạo trời đêm. Nhấn R để bay tiếp.', 3200);
       audio.play('ui');
     }
     document.body.classList.toggle('sleigh-mode', enabled);
@@ -2690,30 +2743,30 @@ function init() {
     if (lm.id === 'palace') {
       grandArch.triggerPalace();
       fireworks.spectacle(simT);
-      showToast('极光水晶城堡共鸣', '五座尖塔点亮皇家礼花！');
+      showToast('Lâu đài pha lê ngân vang', 'Năm ngọn tháp thắp sáng pháo hoa!');
     } else if (lm.id === 'campfire') {
       expansion.trigger('campfire');
       openWorld.boostStamina(100);
-      showToast('冰湖暖炉营火', '炉火升腾，体能星槽已完全回复！');
+      showToast('Lửa trại hồ băng', 'Lửa bùng lên, thể lực đã đầy!');
     } else if (lm.id === 'gazebo') {
       landmarks.gazebo.trigger();
       setWishModal(true);
     } else if (lm.id === 'ferris') {
       expansion.trigger('ferris');
-      showToast('极光摩天轮加速', '十二座暖光轿厢正全速旋转！');
+      showToast('Vòng quay tăng tốc', 'Mười hai cabin đang quay hết tốc lực!');
     } else if (lm.id === 'carousel') {
       expansion.trigger('carousel');
-      showToast('圣诞旋转木马', '鎏金木马随冬夜旋律起舞！');
+      showToast('Đu quay ngựa gỗ', 'Ngựa gỗ vàng múa theo nhạc đêm đông!');
     } else if (lm.id === 'clocktower') {
       expansion.trigger('clocktower');
-      showToast('北极午夜钟楼', '圣诞金钟回荡在整个极光雪谷！');
+      showToast('Tháp chuông Bắc Cực', 'Chuông Giáng sinh vang khắp thung lũng!');
     } else if (lm.id === 'windmill') {
       expansion.trigger('windmill');
-      showToast('冰晶星光风车', '风车巨翼乘极光疾风旋转！');
+      showToast('Cối xay gió pha lê', 'Cánh quạt xoay trong gió cực quang!');
     } else if (lm.id === 'market') {
       fireworks.burstAt(simT, new THREE.Vector3(14.5, 5.2, 9.2), 0xffd77e, 0.72);
       openWorld.boostStamina(60);
-      showToast('北极圣诞集市', '热可可香气弥漫，体能已补充！');
+      showToast('Chợ Giáng sinh Bắc Cực', 'Hương ca cao nóng giúp hồi thể lực!');
     } else if (lm.id === 'tree') {
       state.pulse = 1;
       fireworks.burstAt(simT, new THREE.Vector3(0, 12.8, 0), 0xffd77e, 0.85);
@@ -2724,7 +2777,7 @@ function init() {
         if (gPos) fireworks.burstAt(simT, gPos, 0xffd37a, 0.55);
         collectGift(nextGift);
       } else {
-        showToast('圣诞圣树广场', '圣树共鸣，璀璨星光漫过整片雪原！');
+        showToast('Quảng trường cây thông', 'Ánh sao tràn khắp đồng tuyết!');
       }
     }
     return true;
@@ -2773,6 +2826,12 @@ function init() {
     if (luxuryReticle) luxuryReticle.hidden = true;
   }
 
+  // Use the soundtrack clock so the beat stays continuous across the 48 s scenery loop.
+  function heartStrength(seconds) {
+    return smoothstep(gatherStars, chorus, seconds) * (1 - smoothstep(dissolve, lanterns, seconds));
+  }
+
+  let snowDelay = 0;
   function sample(t, dt, seeking = false) {
     const local = ((t % DURATION) + DURATION) % DURATION;
     if (seeking) {
@@ -2799,7 +2858,7 @@ function init() {
       if (state.gathering && state.scatter < 0.065) {
         state.gathering = false;
         state.pulse = 1;
-        sceneState.textContent = '圣诞树已完整重聚';
+        sceneState.textContent = 'Cây thông đã tụ lại';
       }
       if (autoPinch) {
         const age = t - autoPinch.start;
@@ -2811,7 +2870,7 @@ function init() {
           fireworks.burstAt(t, tree.floating[index].position, 0x9edff0, 0.4);
           setActiveMagic('release', tree.floating[index].position);
           autoPinch = null;
-          sceneState.textContent = '星光已经轻轻释放';
+          sceneState.textContent = 'Đã nhẹ nhàng thả sao';
         }
       }
     }
@@ -2831,7 +2890,7 @@ function init() {
     bounce.intensity = damp(bounce.intensity, moodTargets.warmIntensity + state.pulse * 8, 3.5, dt);
     lens.compositeUniforms.uStreakTint.value.lerp(moodTargets.streakTint, moodLerp);
     baseExposure = seeking ? moodTargets.exposure : damp(baseExposure, moodTargets.exposure, 2.2, dt);
-    // 秘术卷轴: signature ultimates relight the whole world in their own colours
+    // Sách phép: signature ultimates relight the whole world in their own colours
     const msr = spell.isActive() && spell.getModeScreen ? spell.getModeScreen() : null;
     if (msr && msr.relight && msr.relight.k > 0.001) {
       const R = msr.relight; const k = R.k;
@@ -2863,7 +2922,14 @@ function init() {
     }
 
     const intro = seeking || introFinished || !letterDismissed ? 1 : smoothstep(0.0, 0.72, introProgress);
+    const seconds = (showViewer?.progress ?? 0) * 90;
+    const heart = heartStrength(seconds);
+    starHeart?.update(heart, seconds - chorus, seconds - reprise, state.motionScale, renderer.domElement.height);
+    if (seeking) snowDelay = 0;
+    else snowDelay += dt * heart * .65;
     tree.update(local, dt, {
+      heartOverlay: heart,
+      sparkle: smoothstep(36.8, 37.5, seconds) * (1 - smoothstep(39.5, 40.5, seconds)),
       scatter: Math.max(state.scatter, state.expansion * 0.22),
       pulse: state.pulse,
       wind: state.wind,
@@ -2875,7 +2941,7 @@ function init() {
     const spellAtm = spell.isActive() ? spell.getAtmosphere() : null;
     const envPulse = spellAtm ? Math.max(state.pulse, spellAtm.env) : state.pulse;
     environment.setSkyOverride(spellAtm && spellAtm.sky && spellAtm.sky.k > 0.001 ? spellAtm.sky : null);
-    environment.update(local, state.wind, state.pixelRatio, state.motionScale, state.sleighSignal, t, envPulse, seeking);
+    environment.update(local, state.wind, state.pixelRatio, state.motionScale, state.sleighSignal, t, envPulse, seeking, snowDelay);
     landmarks.update(local, seeking ? 1 / 60 : dt, state.motionScale);
     fauna.update(local, seeking ? 1 / 60 : dt, state.motionScale);
       expansion.update(t, dt, { motionScale: state.motionScale, pulse: state.pulse });
@@ -2885,12 +2951,13 @@ function init() {
       festival.update(t, seeking ? 1 / 60 : dt, { pixelRatio: state.pixelRatio, motionScale: state.motionScale, pulse: envPulse, camera });
       if (!seeking) staticBatcher.update(dt);
       if (!seeking) sleighRide.update(t, dt, { pixelRatio: state.pixelRatio, motionScale: state.motionScale });
-      if (!seeking) updateTreeThemeCycle(t);
-      if (!seeking) updateTreeShow(t);
+      if (!viewerOnly && !seeking) updateTreeThemeCycle(t);
+      if (!viewerOnly && !seeking) updateTreeShow(t);
       if (!seeking) updateSleighTour();
       if (!seeking && spell.isActive()) handleSpellEvents(spell.update(t, dt, { pixelRatio: state.pixelRatio, camera }), t);
     assetPipeline.update(seeking ? 0 : dt);
-    if (!seeking && state.motionScale > 0.2 && t >= nextAmbientFirework) {
+    const ambientFireworks = seconds < gatherStars || seconds >= lanterns;
+    if (!seeking && state.motionScale > 0.2 && ambientFireworks && t >= nextAmbientFirework) {
       nextAmbientFirework = t + 2.4 + hash01(ambientFwCount, 91) * 1.6;
       const fwAngle = -2.45 + hash01(ambientFwCount, 92) * 2.6;
       const fwRad = 20 + hash01(ambientFwCount, 93) * 16;
@@ -2939,7 +3006,7 @@ function init() {
       beaconStar.position.y = 0.55 + Math.sin(t * 3) * 0.12;
     }
     environment.moon.material.emissiveIntensity = 0.88 + state.moonPulse * 3.4;
-    fireworks.update(t, state.pixelRatio);
+    fireworks.update(t, state.pixelRatio, ambientFireworks);
     lens.compositeUniforms.uPulse.value = state.pulse;
     lens.raysUniforms.uTime.value = local;
     filmFinish.uniforms.uTime.value = local;
@@ -2947,6 +3014,8 @@ function init() {
     updateMeteors();
   }
 
+  const heartCenter = new THREE.Vector3(0, 7.2, 0);
+  const front = new THREE.Vector3();
   function updateCamera(t, dt, seeking = false) {
     if (!seeking && spell.isActive()) {
       applySpellCamera(t, dt);
@@ -2970,13 +3039,28 @@ function init() {
       const orbitA = t * 0.055;
       camera.position.set(Math.sin(orbitA) * 16 + 7.5, 4.8 + Math.sin(t * 0.18) * 0.6, Math.cos(orbitA) * 16 + 7.5);
       controls.target.set(0, 6.2, -1.2);
+    } else if (viewerOnly) {
+      // Keep the heart and helix framed head-on, then glide back to the panorama.
+      const progress = showViewer.progress;
+      const view = panoramaView();
+      const seconds = progress * 90;
+      const focus = smoothstep(13.5, gatherStars, seconds) * (1 - smoothstep(lanterns, 85.5, seconds));
+      const depth = Math.max(18, 6.2 / (camera.aspect * Math.tan(THREE.MathUtils.degToRad(panoramaFov() / 2))));
+      const arc = .45 * state.motionScale * smoothstep(27, 33, seconds) * (1 - smoothstep(33, 44, seconds));
+      const push = smoothstep(reprise, 67, seconds) * (1 - smoothstep(dissolve, lanterns, seconds));
+      const dolly = 1 + state.motionScale * (.12 * (1 - smoothstep(40, chorus, seconds)) - .05 * push);
+      const distance = Math.min(depth * dolly, controls.maxDistance);
+      front.set(distance * Math.sin(arc), 7.2, distance * Math.cos(arc));
+      const arrival = smoothstep(0, .08, progress);
+      camera.position.lerpVectors(showOrigin, view.position, arrival).lerp(front, focus);
+      controls.target.lerpVectors(showTarget, view.target, arrival).lerp(heartCenter, focus);
     } else if (!introFinished && !cameraTransition) {
       const progress = smoothstep(0, 1, introProgress);
       camera.position.lerpVectors(INTRO_POSITION, panoramaView().position, progress);
       controls.target.lerpVectors(INTRO_TARGET, panoramaView().target, progress);
       if (progress >= 1) {
         introFinished = true;
-        sceneState.textContent = '圣诞奇境已经苏醒';
+        sceneState.textContent = 'Xứ sở Giáng sinh thức giấc';
       }
     } else if (cameraTransition) {
       const progress = smoothstep(0, 1.45, (performance.now() - cameraTransition.start) / 1000);
@@ -2992,7 +3076,7 @@ function init() {
       state.parallaxY = nextPy;
     }
     if (!seeking && letterDismissed && t < autoRotateUntil && !cameraTransition) rotateCamera(dt * 0.0035 * Math.max(0.25, state.motionScale), 0, false);
-    controls.autoRotate = !seeking && letterDismissed && introFinished && state.motionScale === 1 && t >= autoRotateUntil && t - lastCameraInput > 12 && !cameraTransition;
+    controls.autoRotate = !viewerOnly && !seeking && letterDismissed && introFinished && state.motionScale === 1 && t >= autoRotateUntil && t - lastCameraInput > 12 && !cameraTransition;
     const targetFov = panoramaFov() + state.expansion * 4.5 + state.cameraPush * Math.max(0.25, state.motionScale);
     camera.fov = damp(camera.fov, targetFov, 3, dt);
     camera.updateProjectionMatrix();
@@ -3016,7 +3100,7 @@ function init() {
     return frameEMA;
   };
 
-  // ---- 奇境中枢：帧率读数 + 迷你曲线 ----
+  // ---- Bộ đếm FPS + Biểu đồ nhỏ ----
   const hubFps = document.getElementById('hub-fps');
   const hubToggleEl = document.getElementById('settings-toggle');
   const perfRes = document.getElementById('perf-res');
@@ -3036,7 +3120,7 @@ function init() {
     if (settings.hidden) return;
     renderer.getDrawingBufferSize(drawSize);
     if (perfRes) perfRes.textContent = `${drawSize.x} × ${drawSize.y}`;
-    if (perfCalls) perfCalls.textContent = `${calls} 次绘制`;
+    if (perfCalls) perfCalls.textContent = `${calls} lượt vẽ`;
     if (!fpsSparkCtx) return;
     const W = fpsSpark.width;
     const H = fpsSpark.height;
@@ -3084,7 +3168,7 @@ function init() {
       fps = Math.round(1000 / Math.max(1, frameEMA));
       framesSinceHud = 0;
       lastHudUpdate = t;
-      hud.textContent = `${fps} 帧/秒 · ${renderer.info.render.calls} 次绘制 · ${Math.round(renderer.info.render.triangles / 1000)}K 三角面`;
+      hud.textContent = `${fps} khung hình/giây · ${renderer.info.render.calls} lượt vẽ · ${Math.round(renderer.info.render.triangles / 1000)}K tam giác`;
       updateHubPerf(fps, renderer.info.render.calls);
     }
   }
@@ -3093,7 +3177,8 @@ function init() {
     const rawDt = Math.max(0, (now - previousTime) / 1000);
     const dt = Math.min(rawDt, 0.05);
     previousTime = now;
-    if (paused) return;
+    if (paused || (viewerOnly && document.hidden)) return;
+    showViewer?.tick(now);
     const workStart = performance.now();
     if (letterDismissed && !introFinished) {
       introProgress = clamp((now - introStartedAt) / 3600);
@@ -3101,8 +3186,8 @@ function init() {
     const rawMs = Math.min(rawDt * 1000, 250);
     frameJitter = frameJitter * 0.92 + Math.abs(rawMs - frameEMA) * 0.08;
     frameEMA = frameEMA * 0.92 + rawMs * 0.08;
-    // 可变步长子步进：每一帧都推进模拟（最长 1/60 s 一步），
-    // 在 90/120/144Hz 屏幕上不再出现“重复帧”造成的抖动，60Hz 下行为与之前一致。
+    // Bước mô phỏng thay đổi theo khung hình (Tối đa 1/60 s mỗi bước),
+    // trên 90/120/144Hz màn hình không còn giật do lặp khung hình60Hz giữ hành vi cũ.
     let remaining = dt;
     let steps = 0;
     const simStart = performance.now();
@@ -3116,15 +3201,15 @@ function init() {
     }
     updateCamera(simT, dt);
     simEMA = simEMA * 0.9 + (performance.now() - simStart) * 0.1;
-    // 自适应画质：优先保持画质与清晰度。启动阶段的着色器编译会造成短暂尖峰，
-    // 因此等 6 秒后、以 1.2 秒为间隔连续 3 次低于约 47 FPS 才降档，避免“误降档”。
-    // 只降不升：rAF 在 60Hz 屏上会封顶 16.7ms，此时无法判断高画质是否还有余量；
-    // 需要更高画质可由用户手动选择。
-    // 自适应分辨率（以真实帧间隔为准）：
-    // Metal/ANGLE 上 gl.finish 不会真正等待 GPU，用它测出的“负载”永远很低，导致 GPU 吃满时停在 40 帧不降。
-    // 现在直接看帧间隔：低于约 57 帧就平滑降低渲染像素（CAS 锐化保持清晰），有余量时再缓慢回升；
-    // 浏览器本身封顶 30Hz（嵌入式预览、低电量模式）的情况通过“帧间隔恒定在 33ms 附近、几乎无抖动”识别并忽略。
-    // 秘术施放期间锁定全分辨率：这十几秒的电影镜头宁可偶尔掉帧，也不能糊；照片和特效必须锐利
+    // Ưu tiên độ nét, lúc khởi động biên dịch shader có thể gây trễ
+    // nên chờ 6 giây, kiểm tra mỗi 1.2 giây liên tiếp 3 lần dưới 47 FPS mới hạ mức để tránh nhầm”.
+    // Chỉ hạ mứcrAF trên 60Hz màn hình giới hạn 16.7ms, nên không thể ước tính phần hiệu năng còn dư
+    // Người dùng có thể tăng thủ công.
+    // Độ phân giải động (Theo khoảng cách khung hình thực tế)
+    // Metal/ANGLE trên gl.finish không chờ GPU, nên tải đo được luôn thấp GPU khi quá tải vẫn giữ 40 FPS.
+    // Dùng khoảng cách khung hình, dưới 57 FPS thì giảm số điểm ảnh (CAS làm nét), tăng dần khi có dư
+    // Trình duyệt giới hạn 30Hz (xem trước nhúng, tiết kiệm pin)nhận biết qua khoảng cách khung hình ổn định 33ms và bỏ qua khi ít dao động.
+    // Giữ độ phân giải tối đa khi dùng phép để ảnh và hiệu ứng luôn rõ nét
     const spellSharp = spell.isActive();
     if (spellSharp && dynResScale < SPELL_RES_FLOOR) {
       dynResScale = SPELL_RES_FLOOR;
@@ -3299,7 +3384,7 @@ function init() {
     if (!pointerStart || Math.hypot(event.clientX - pointerStart.x, event.clientY - pointerStart.y) > 6) { pointerStart = null; return; }
     pointerStart = null;
     if (spell.isActive()) {
-      // 秘术互动: while an ultimate plays, every tap on the sky blooms a firework in its colours,
+      // Tương tác phép thuật: while an ultimate plays, every tap on the sky blooms a firework in its colours,
       // plus (for the signature ultimates) a burst of its own icons — snowflakes, stars, butterflies, hearts
       setRayPointer(event);
       raycaster.ray.at(34, emptyPoint);
@@ -3357,7 +3442,7 @@ function init() {
           setActiveMagic('photo', frame.position);
         }
         audio.play('star', pan);
-        sceneState.textContent = '爱心墙回忆已点亮';
+        sceneState.textContent = 'Kỷ niệm trong trái tim sáng lên';
         gallery.openPhotoById(data.photoId);
         return;
       }
@@ -3381,7 +3466,7 @@ function init() {
         setActiveMagic('photo', frame.position);
       }
       audio.play('star', pan);
-      sceneState.textContent = '一段冬日记忆被点亮';
+      sceneState.textContent = 'Một kỷ niệm mùa đông sáng lên';
       gallery.openPhotoById(data.photoId);
     } else if (data.interactive === 'palace') {
       grandArch.triggerPalace();
@@ -3390,7 +3475,7 @@ function init() {
       fireworks.burstAt(simT, new THREE.Vector3(8, 22, -35), 0xff82b0, 0.95);
       state.pulse = Math.max(state.pulse, 0.85);
       audio.play('firework', pan);
-      showToast('北极极光水晶城堡已点亮', '五座琉璃尖塔与城堡礼花正在极光下交相辉映！');
+      showToast('Lâu đài pha lê sáng lên', 'Năm ngọn tháp và pháo hoa rực rỡ dưới cực quang!');
     } else if (['ferris', 'carousel', 'snowman', 'campfire', 'market', 'clocktower', 'windmill', 'sleighprop'].includes(data.interactive)) {
       const kind = data.interactive;
       expansion.trigger(kind);
@@ -3400,14 +3485,14 @@ function init() {
       state.pulse = Math.max(state.pulse, 0.55);
       audio.play(kind === 'ferris' || kind === 'clocktower' ? 'firework' : 'star', pan);
       const msgMap = {
-        ferris: ['极光摩天轮加速旋转', '12 座暖光轿厢正在极光下缓缓升空'],
-        carousel: ['圣诞旋转木马奏响乐章', '金色木马正随冬夜旋律欢快起伏'],
-        snowman: ['圣诞雪人一家向你欢跳问好', '愿这个冬天的每一次相遇都温暖如初'],
-        campfire: ['暖炉营火添柴 · 火星升空', '炉火常暖，驱散北极冬夜的寒意'],
-        market: ['圣诞集市 · 热可可已备好', '欢迎在极光小镇的暖光木屋小憩片刻'],
-        clocktower: ['北极钟楼敲响午夜圣诞金钟', '悠扬钟声回荡在极光镜面冰湖之上'],
-        windmill: ['冰晶星光风车乘风加速旋转', '极光微风正点亮风叶上的冰晶星芒'],
-        sleighprop: ['圣诞老人礼盒雪橇送出惊喜', '满载礼物的雪橇正为你洒下金色星尘'],
+        ferris: ['Vòng quay tăng tốc', '12 cabin sáng ấm đang dần bay lên'],
+        carousel: ['Đu quay ngựa gỗ cất tiếng nhạc', 'Ngựa gỗ vàng nhún nhảy theo nhạc đêm đông'],
+        snowman: ['Gia đình người tuyết nhảy múa chào bạn', 'Mong mỗi lần gặp gỡ đều ấm áp như lần đầu'],
+        campfire: ['Thêm củi vào lửa · Tàn lửa bay lên', 'Lửa ấm xua tan giá lạnh Bắc Cực'],
+        market: ['Chợ Giáng sinh · Ca cao nóng đã sẵn sàng', 'Mời bạn nghỉ chân trong căn nhà gỗ ấm áp'],
+        clocktower: ['Tháp chuông điểm nửa đêm', 'Tiếng chuông vang trên hồ băng'],
+        windmill: ['Cối xay gió pha lê tăng tốc', 'Gió nhẹ thắp sáng các vì sao trên cánh quạt'],
+        sleighprop: ['Xe quà của ông già Noel mang đến bất ngờ', 'Xe trượt tuyết đầy quà rắc bụi sao vàng cho bạn'],
       };
       const [title, desc] = msgMap[kind];
       showToast(title, desc);
@@ -3415,13 +3500,13 @@ function init() {
       landmarks.train.boost();
       fireworks.burstAt(simT, landmarks.train.engine.position.clone().add(new THREE.Vector3(0, 2, 0)), 0xffd77e, 0.45);
       audio.play('firework', pan);
-      showToast('极地列车鸣笛加速', '金色星尘蒸汽升起，圣诞快车正驶向下一个心愿站！');
+      showToast('Tàu Bắc Cực hú còi tăng tốc', 'Hơi nước vàng bay lên, tàu đến ga điều ước tiếp theo!');
     } else if (data.interactive === 'colonnade') {
       landmarks.colonnade.pulse();
       fireworks.spectacle(simT);
       state.pulse = 0.75;
       audio.play('star', pan);
-      showToast('北极冰晶回廊流光点亮', '九座哥特冰晶拱门与水晶吊灯同步共鸣。');
+      showToast('Hành lang băng sáng lên', 'Chín vòm băng Gothic cùng ngân vang với đèn chùm pha lê.');
     } else if (data.interactive === 'gazebo') {
       landmarks.gazebo.pulse();
       const gPos = landmarks.gazebo.root.position.clone().add(new THREE.Vector3(0, 2.2, 0));
@@ -3434,31 +3519,31 @@ function init() {
       const ast = landmarks.astrolabes[data.astrolabeIndex];
       if (ast) fireworks.burstAt(simT, ast.group.position.clone().add(new THREE.Vector3(0, 4.4, 0)), 0xffd278, 0.45);
       audio.play('star', pan);
-      showToast('星辰浑天仪共鸣', '鎏金星轨在冰湖畔加速流转。');
+      showToast('Thiên cầu ngân vang', 'Quỹ đạo vàng quay nhanh bên hồ băng.');
     } else if (data.interactive === 'fox') {
       fauna.interact('fox', data.animalIndex);
       const obj = fauna.foxes[data.animalIndex];
       if (obj) fireworks.burstAt(simT, obj.position.clone().add(new THREE.Vector3(0, 1.1, 0)), 0xb8f2ff, 0.3);
       audio.play('ice', pan);
-      showToast('小雪狐摇了摇蓬松的大尾巴', '「雪夜快乐！快看天上的烟花和雪橇！」');
+      showToast('Cáo tuyết vẫy chiếc đuôi bông', '“Đêm tuyết vui vẻ! Nhìn pháo hoa và xe trượt tuyết kìa!”');
     } else if (data.interactive === 'penguin') {
       fauna.interact('penguin', data.animalIndex);
       const obj = fauna.penguins[data.animalIndex];
       if (obj) fireworks.burstAt(simT, obj.position.clone().add(new THREE.Vector3(0, 1.2, 0)), 0x9ceeff, 0.3);
       audio.play('pinch', pan);
-      showToast('围巾小企鹅拍着翅膀向你打招呼', '冰湖边的小家伙正在为你的圣诞夜欢呼！');
+      showToast('Chim cánh cụt quàng khăn vỗ cánh chào bạn', 'Bạn nhỏ bên hồ băng đang reo mừng Giáng sinh!');
     } else if (data.interactive === 'bunny') {
       fauna.interact('bunny', data.animalIndex);
       const obj = fauna.bunnies[data.animalIndex];
       if (obj) fireworks.burstAt(simT, obj.position.clone().add(new THREE.Vector3(0, 0.9, 0)), 0xffe4a8, 0.28);
       audio.play('pinch', pan);
-      showToast('小雪兔开心地蹦了起来', '软乎乎的小耳朵竖起来，送上冬日好运！');
+      showToast('Thỏ tuyết vui vẻ nhảy lên', 'Đôi tai mềm dựng lên, chúc bạn mùa đông may mắn!');
     } else if (data.interactive === 'reindeer') {
       fauna.interact('reindeer', data.animalIndex);
       const obj = fauna.reindeer[data.animalIndex];
       if (obj) fireworks.burstAt(simT, obj.position.clone().add(new THREE.Vector3(0, 2.0, 0)), 0xffd77e, 0.4);
       audio.play('star', pan);
-      showToast('星角驯鹿摇响了圣诞铃铛', '金色鹿角闪烁着温暖星光，圣诞快乐！');
+      showToast('Tuần lộc rung chuông Giáng sinh', 'Gạc vàng lấp lánh ánh sao. Giáng sinh an lành!');
     } else if (data.interactive === 'star') {
       triggerMeteors();
       fireworks.spectacle(simT);
@@ -3477,19 +3562,19 @@ function init() {
       setActiveMagic('lantern', lantern.position);
       state.pulse = Math.max(state.pulse, 0.35);
       audio.play('star', pan);
-      sceneState.textContent = '一盏许愿灯回应了你';
-      showToast('许愿灯回应了你', data.wish, 4200);
+      sceneState.textContent = 'Một đèn ước nguyện đáp lời';
+      showToast('Đèn ước nguyện đáp lời', data.wish, 4200);
     } else if (data.interactive === 'moon') {
       state.moonPulse = 1;
       environment.trigger('snow', simT);
       setActiveMagic('moon');
       audio.play('star', pan);
-      showToast('北极的月光', '落雪记得每一个认真许下的心愿。');
+      showToast('Ánh trăng Bắc Cực', 'Tuyết nhớ từng điều ước chân thành.');
     } else if (data.interactive === 'floating' || tree.floating.includes(hit.object)) {
       fireworks.burstAt(simT, hit.object.position, 0x9edff0, 0.4);
       setActiveMagic('release', hit.object.position);
       audio.play('pinch', pan);
-      showToast('一片冬日的星光', '开启摄像头后，用手指捏合就能带走这束光。');
+      showToast('Ánh sao mùa đông', 'Bật camera rồi chụm ngón để hái ánh sáng này.');
     }
   });
   let lastWheelSwitch = 0;
@@ -3528,6 +3613,7 @@ function init() {
   });
 
   document.addEventListener('keydown', (event) => {
+    if (viewerOnly) return;
     if (event.defaultPrevented || event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) return;
     if (document.body.classList.contains('letter-open') || !wishModal.hidden) return;
     const viewerOpen = !document.getElementById('photo-viewer').hidden;
@@ -3535,7 +3621,7 @@ function init() {
     if (viewerOpen || galleryOpen) return;
     const lower = event.key.toLowerCase();
 
-    // 圣诞雪橇：R 起飞/降落；飞行中 Shift 加速 · 空格投礼物 · V 切换视角 · Esc 降落
+    // Xe trượt tuyếtR Cất cánh/hạ cánh, khi bay Shift Tăng tốc · Phím cách thả quà · V Đổi góc nhìn · Esc Hạ cánh
     if (lower === 'r' && !event.repeat && !event.metaKey && !event.ctrlKey) {
       event.preventDefault();
       setSleighRide(!sleighRide.isActive());
@@ -3669,7 +3755,7 @@ function init() {
     camera.aspect = window.innerWidth / window.innerHeight;
     if (paused) camera.fov = panoramaFov();
     camera.updateProjectionMatrix();
-    // 窗口尺寸变化时重新套用像素预算（不要把 2x Retina 尺寸直接乘进渲染目标）
+    // Tính lại số điểm ảnh khi đổi cỡ cửa sổ (Không nhân 2x Retina kích thước vào đích kết xuất)
     applyRenderResolution(QUALITY_PRESETS[qualityTier] || QUALITY_PRESETS.high);
     if (paused) draw(simT, true);
   }
@@ -3760,7 +3846,7 @@ function init() {
     };
   }
 
-  // 默认进入沉浸电影模式：只保留 3D 画面与右上角“退出沉浸观影”按钮。
+  // Mặc định xem phim, chỉ giữ 3D cảnh và nút thoát phía trên bên phải.
   setCinemaMode(true);
   sample(0, 1 / 60, true);
   updateCamera(0, 1 / 60, true);
@@ -3771,7 +3857,7 @@ function init() {
   document.body.classList.add('ready');
   setTimeout(() => document.getElementById('loading').classList.add('finished'), 550);
   const timeParameter = new URLSearchParams(window.location.search).get('t');
-  if (timeParameter !== null) window.__seek(timeParameter);
+  if (!viewerOnly && timeParameter !== null) window.__seek(timeParameter);
 }
 
 try {
@@ -3781,6 +3867,6 @@ try {
   document.getElementById('loading').classList.add('finished');
   document.body.classList.add('ready');
   const message = document.getElementById('camera-message');
-  message.textContent = '当前浏览器无法启用 WebGL，请使用支持硬件加速的新版浏览器。';
-  document.getElementById('scene-state').textContent = '静态冬夜模式';
+  message.textContent = 'Trình duyệt không thể bật WebGL, Hãy dùng trình duyệt mới có tăng tốc phần cứng.';
+  document.getElementById('scene-state').textContent = 'Đêm đông tĩnh';
 }

@@ -1207,6 +1207,7 @@ export function createChristmasTree(scene, textures) {
     uPixelRatio: { value: 1 },
     uGalaxy: { value: 0 },
     uHeart: { value: 0 },
+    uOverlay: { value: 0 }, uSparkle: { value: 0 },
     uHelix: { value: 0 },
     uParty: { value: 0 },
   };
@@ -1220,7 +1221,7 @@ export function createChristmasTree(scene, textures) {
       attribute vec3 aHeart;
       attribute vec3 aHelix;
       attribute vec3 aSeed;
-      uniform float uTime, uPixelRatio, uGalaxy, uHeart, uHelix, uParty;
+      uniform float uTime, uPixelRatio, uGalaxy, uHeart, uHelix, uParty, uOverlay, uSparkle;
       varying vec3 vColor;
       varying float vAlpha;
 
@@ -1234,7 +1235,7 @@ export function createChristmasTree(scene, textures) {
         float wTree = max(0.0, 1.0 - wForm);
 
         // Animated Galaxy rotation
-        vec3 gPos = aGalaxy;
+        vec3 gPos = mix(aGalaxy, vec3(0., 7.2, 0.), .85 * uOverlay);
         gPos.xz = rot2(uTime * 0.24 + aSeed.x * 0.15) * gPos.xz;
         gPos.y += sin(uTime * 1.4 + aSeed.y * 6.283) * 0.22;
 
@@ -1273,8 +1274,8 @@ export function createChristmasTree(scene, textures) {
           vec3 rainbow = 0.55 + 0.45 * cos(uTime * 3.2 + p.y * 0.55 + vec3(0.0, 2.1, 4.2));
           col = mix(col, rainbow * 1.25, uParty * 0.75);
         }
-        vColor = col * (0.95 + wForm * 0.28);
-        vAlpha = twinkle * mix(0.26 + uParty * 0.45, 0.94, wForm);
+        vColor = col * (0.95 + wForm * 0.28) + uSparkle * pow(twinkle, 12.0);
+        vAlpha = (1.0 - uOverlay) * twinkle * mix(0.26 + uParty * 0.45, 0.94, wForm);
       }
     `,
     fragmentShader: `
@@ -1323,11 +1324,11 @@ export function createChristmasTree(scene, textures) {
   }
 
   const TREE_THEMES = {
-    classic: { label: '经典翡翠', mix: 0, a: 0x2f6b4c, b: 0x2f6b4c, glow: [0.56, 0.30, 0.08], bulb: 0xffba42, tint: 0xffd078, tintMix: 0, rainbow: 0, orn: 0xffffff, core: 0x07291f },
-    ice: { label: '冰晶银霜', mix: 0.92, a: 0x4f7aa6, b: 0xe2f2ff, glow: [0.2, 0.42, 0.75], bulb: 0x9fe0ff, tint: 0xbfeaff, tintMix: 0.92, rainbow: 0, orn: 0xc4dcff, core: 0x16304c },
-    gold: { label: '鎏金华彩', mix: 0.86, a: 0x7a5a1c, b: 0xf6dc92, glow: [0.85, 0.5, 0.12], bulb: 0xffcf6a, tint: 0xffd98a, tintMix: 0.85, rainbow: 0, orn: 0xffe2a0, core: 0x33240a },
-    sakura: { label: '樱粉甜心', mix: 0.9, a: 0xa84a72, b: 0xffd6e6, glow: [0.8, 0.25, 0.45], bulb: 0xff8fbf, tint: 0xffa8cc, tintMix: 0.9, rainbow: 0, orn: 0xffc4dc, core: 0x45182a },
-    aurora: { label: '极光幻彩', mix: 0.9, a: 0x168a78, b: 0x8a5ae0, glow: [0.2, 0.62, 0.62], bulb: 0x9effe8, tint: 0x9effe8, tintMix: 0.5, rainbow: 1, orn: 0xc8fff0, core: 0x08383a },
+    classic: { label: 'Ngọc lục bảo', mix: 0, a: 0x2f6b4c, b: 0x2f6b4c, glow: [0.56, 0.30, 0.08], bulb: 0xffba42, tint: 0xffd078, tintMix: 0, rainbow: 0, orn: 0xffffff, core: 0x07291f },
+    ice: { label: 'Sương bạc', mix: 0.92, a: 0x4f7aa6, b: 0xe2f2ff, glow: [0.2, 0.42, 0.75], bulb: 0x9fe0ff, tint: 0xbfeaff, tintMix: 0.92, rainbow: 0, orn: 0xc4dcff, core: 0x16304c },
+    gold: { label: 'Ánh vàng', mix: 0.86, a: 0x7a5a1c, b: 0xf6dc92, glow: [0.85, 0.5, 0.12], bulb: 0xffcf6a, tint: 0xffd98a, tintMix: 0.85, rainbow: 0, orn: 0xffe2a0, core: 0x33240a },
+    sakura: { label: 'Hồng đào', mix: 0.9, a: 0xa84a72, b: 0xffd6e6, glow: [0.8, 0.25, 0.45], bulb: 0xff8fbf, tint: 0xffa8cc, tintMix: 0.9, rainbow: 0, orn: 0xffc4dc, core: 0x45182a },
+    aurora: { label: 'Đa sắc', mix: 0.9, a: 0x168a78, b: 0x8a5ae0, glow: [0.2, 0.62, 0.62], bulb: 0x9effe8, tint: 0x9effe8, tintMix: 0.5, rainbow: 1, orn: 0xc8fff0, core: 0x08383a },
   };
   const coreMat = core.material;
   const themeState = { mix: 0, a: new THREE.Color(0x2f6b4c), b: new THREE.Color(0x2f6b4c), glow: new THREE.Color(0.56, 0.30, 0.08), bulb: new THREE.Color(0xffba42), tint: new THREE.Color(0xffd078), tintMix: 0, rainbow: 0, orn: new THREE.Color(0xffffff), core: new THREE.Color(0x07291f) };
@@ -1420,7 +1421,7 @@ export function createChristmasTree(scene, textures) {
     getTheme: () => themeName,
     themes: TREE_THEMES,
     setHovered(target) { hoveredTarget = target; },
-    update(time, dt, { scatter = 0, pulse = 0, wind = 0, pixelRatio = 1, motionScale = 1, intro = 1, cameraDistance = 20 }) {
+    update(time, dt, { scatter = 0, pulse = 0, wind = 0, pixelRatio = 1, motionScale = 1, intro = 1, cameraDistance = 20, heartOverlay = 0, sparkle = 0 }) {
       const cycle = (time * TAU) / DURATION;
       const motion = Math.max(0.08, motionScale);
       const reveal = clamp(intro * 1.35, 0.001, 1);
@@ -1455,6 +1456,8 @@ export function createChristmasTree(scene, textures) {
       morphUniforms.uPixelRatio.value = pixelRatio;
       morphUniforms.uGalaxy.value = wGalaxy;
       morphUniforms.uHeart.value = wHeart;
+      morphUniforms.uOverlay.value = heartOverlay;
+      morphUniforms.uSparkle.value = sparkle * motionScale;
       morphUniforms.uHelix.value = wHelix;
       morphUniforms.uParty.value = wParty;
 

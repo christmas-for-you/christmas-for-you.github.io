@@ -14,7 +14,7 @@ import { groundHeight } from './environment.js';
  */
 export function createWorldFauna(scene) {
   const root = new THREE.Group();
-  root.name = '圣诞奇境可爱小动物';
+  root.name = 'Thú nhỏ Giáng sinh';
   scene.add(root);
 
   // ---------- Shared geometry (unit primitives scaled per part: crisp silhouettes, tiny memory) ----------

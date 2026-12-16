@@ -6,17 +6,17 @@ import { createFlourish, createTapBursts } from './spell-flourish.js';
 import { createMagicCircle } from './spell-circle.js';
 
 /**
- * 秘术卷轴 · Skill modes for the heaven-fall ultimate.
+ * Sách phép · Skill modes for the heaven-fall ultimate.
  *
  * Every mode re-skins the whole cinematic (sigils, element colours, sky, beam, the words the sparks spell
  * out, the fireworks) and adds one signature set-piece that only that mode has:
  *
- *   five     五行天降  — the original: five-element circle, five dragons
- *   frost    冰封王座  — a Frozen-style snowflake blooms across the valley floor; a blizzard vortex feeds the circle
- *   starfall 星陨天穹  — a meteor storm rains on the valley, each strike blooming on the snow
- *   phoenix  炎羽凤凰  — a colossal phoenix of fire forms over the tree and beats its wings, shedding embers
- *   galaxy   银河星轨  — a spiral galaxy is born in the sky and turns above the valley
- *   heart    心之誓约  — a giant beating heart gathers from stardust while rose petals rain
+ *   five     Ngũ hành giáng thế  — the original: five-element circle, five dragons
+ *   frost    Ngai vàng băng giá  — a Frozen-style snowflake blooms across the valley floor; a blizzard vortex feeds the circle
+ *   starfall Mưa sao giữa trời  — a meteor storm rains on the valley, each strike blooming on the snow
+ *   phoenix  Phượng hoàng lửa thiêng  — a colossal phoenix of fire forms over the tree and beats its wings, shedding embers
+ *   galaxy   Quỹ đạo ngân hà  — a spiral galaxy is born in the sky and turns above the valley
+ *   heart    Lời thề tình yêu  — a giant beating heart gathers from stardust while rose petals rain
  */
 const TAU = Math.PI * 2;
 const C = (hex) => new THREE.Color(hex);
@@ -25,87 +25,87 @@ const els = (list) => list.map(([ch, color]) => ({ ch, color, hex: parseInt(colo
 
 export const SPELL_MODES = [
   {
-    id: 'five', name: '五行天降', title: ['五', '行', '天', '降'], en: "FIVE ELEMENTS · HEAVEN'S CHRISTMAS",
-    desc: '五行法阵贯天而降，五龙盘旋，万星化字',
-    elements: els([['火', '#ff5a48'], ['土', '#ffb64a'], ['金', '#ffe48a'], ['水', '#5cc8ff'], ['木', '#6dff9e']]),
-    runeChars: ['木', '火', '土', '金', '水'],
-    runeText: '五行相生 · 木生火 · 火生土 · 土生金 · 金生水 · 水生木 · 圣诞天降 · ',
+    id: 'five', name: 'Ngũ hành giáng thế', title: ['Ngũ', 'hành', 'giáng', 'thế'], en: "FIVE ELEMENTS · HEAVEN'S CHRISTMAS",
+    desc: 'Trận ngũ hành giáng xuống, năm rồng bay lượn, sao kết thành chữ',
+    elements: els([['Hỏa', '#ff5a48'], ['Thổ', '#ffb64a'], ['Kim', '#ffe48a'], ['Thủy', '#5cc8ff'], ['Mộc', '#6dff9e']]),
+    runeChars: ['Mộc', 'Hỏa', 'Thổ', 'Kim', 'Thủy'],
+    runeText: 'Ngũ hành tương sinh · Mộc sinh Hỏa · Hỏa sinh Thổ · Thổ sinh Kim · Kim sinh Thủy · Thủy sinh Mộc · Giáng sinh về · ',
     core: 'yinyang',
     tints: { outer: 0xffe2a6, pent: 0xffffff, core: 0xfff4d8, halo: 0xffcf8a, beam: [0xfff1d6, 0xffb860, 0x8fd8ff], gate: 0xbfa6ff, ground: 0x9fdcff, text: 0xffc878 },
     lens: [1.0, 0.82, 0.52],
     summon: sky(0x120630, 0x4a1a6e, 0xffb64a, 0xff5a48, 0x9a52ff),
     dawn: sky(0x0c1446, 0x7a3a6a, 0x3fd98a, 0x3a8fe0, 0xc0569a),
-    text: ['Merry Christmas', '圣 诞 快 乐'],
+    text: ['Merry Christmas', 'Giáng sinh an lành'],
     textCols: [[1.0, 0.84, 0.5], [0.62, 0.92, 1.0], [1.0, 0.55, 0.7]],
     signature: null,
   },
   {
-    id: 'frost', name: '冰封王座', title: ['冰', '封', '王', '座'], en: "FROST CROWN · WINTER'S EMBRACE",
-    desc: '暴雪漩涡汇入法阵，冰晶王冠破雪而出',
-    elements: els([['冰', '#8fe6ff'], ['霜', '#d8ecff'], ['雪', '#ffffff'], ['晶', '#b69cff'], ['寒', '#4f9dff']]),
-    runeText: '冰封万里 · 霜华凝晶 · 雪落无声 · 寒星照夜 · 冰冠加冕 · 圣诞永冬 · ',
+    id: 'frost', name: 'Ngai vàng băng giá', title: ['Ngai', 'vàng', 'băng', 'giá'], en: "FROST CROWN · WINTER'S EMBRACE",
+    desc: 'Bão tuyết cuộn vào vòng phép, vương miện băng trồi lên',
+    elements: els([['Băng', '#8fe6ff'], ['Sương', '#d8ecff'], ['Tuyết', '#ffffff'], ['Ngọc', '#b69cff'], ['Lạnh', '#4f9dff']]),
+    runeText: 'Băng phủ ngàn dặm · Sương kết tinh · Tuyết rơi lặng lẽ · Sao lạnh soi đêm · Đội vương miện băng · Giáng sinh vĩnh cửu · ',
     core: 'snowflake',
     tints: { outer: 0xcdeeff, pent: 0xeef8ff, core: 0xe8f6ff, halo: 0x9fd8ff, beam: [0xf0fbff, 0x7fd0ff, 0xb49cff], gate: 0x9fc8ff, ground: 0xbfeaff, text: 0x9fdcff },
     lens: [0.7, 0.88, 1.0],
     summon: sky(0x050f2c, 0x163e6e, 0x8ae8ff, 0x4a8aff, 0xc8b8ff),
     dawn: sky(0x081840, 0x2e5c8e, 0x9ff0ff, 0x6ab0ff, 0xe0d8ff),
-    text: ['Let It Snow', '冰 雪 奇 缘'],
+    text: ['Let It Snow', 'Tuyết rơi diệu kỳ'],
     textCols: [[0.75, 0.93, 1.0], [0.85, 0.8, 1.0], [0.62, 0.86, 1.0]],
     signature: 'frost',
   },
   {
-    id: 'starfall', name: '星陨天穹', title: ['星', '陨', '天', '穹'], en: 'STARFALL · WISH UPON A STAR',
-    desc: '流星暴雨坠落山谷，每一颗都在雪原绽放',
-    elements: els([['陨', '#ffb040'], ['星', '#fff0a0'], ['辰', '#ff7a3c'], ['曜', '#c58bff'], ['煌', '#ffe2c0']]),
-    runeText: '星落如雨 · 天穹开阖 · 一星一愿 · 万曜同辉 · 流光照雪 · 圣诞许愿 · ',
+    id: 'starfall', name: 'Mưa sao giữa trời', title: ['Mưa', 'sao', 'giữa', 'trời'], en: 'STARFALL · WISH UPON A STAR',
+    desc: 'Sao băng trút xuống thung lũng, nở hoa trên tuyết',
+    elements: els([['sao', '#ffb040'], ['Mưa', '#fff0a0'], ['Tinh', '#ff7a3c'], ['Sáng', '#c58bff'], ['Rực', '#ffe2c0']]),
+    runeText: 'Sao rơi như mưa · Vòm trời hé mở · Mỗi sao một ước nguyện · Muôn sao cùng sáng · Ánh sao soi tuyết · Điều ước Giáng sinh · ',
     core: 'star',
     tints: { outer: 0xffe0a0, pent: 0xfff4d0, core: 0xfff2c0, halo: 0xffc070, beam: [0xfff6d0, 0xffa040, 0xc08aff], gate: 0xd0a0ff, ground: 0xffd8a0, text: 0xffcf7a },
     lens: [1.0, 0.78, 0.45],
     summon: sky(0x0a0620, 0x3a1a50, 0xffb040, 0xff6a3a, 0x8a5aff),
     dawn: sky(0x100a30, 0x5a2a5a, 0xffd070, 0xc070ff, 0xff8a5a),
-    text: ['Wish Upon a Star', '星 愿 成 真'],
+    text: ['Wish Upon a Star', 'Điều ước thành hiện thực'],
     textCols: [[1.0, 0.86, 0.45], [1.0, 0.62, 0.35], [0.82, 0.62, 1.0]],
     signature: 'starfall',
   },
   {
-    id: 'phoenix', name: '炎羽凤凰', title: ['炎', '羽', '凤', '凰'], en: 'PHOENIX · REBORN IN FLAME',
-    desc: '烈焰凤凰自星顶升起，展翼百米，羽落成火',
-    elements: els([['炎', '#ff4a2a'], ['焰', '#ff8a2a'], ['羽', '#ffd060'], ['凰', '#ff4a8a'], ['曦', '#fff0c0']]),
-    runeText: '凤鸣九天 · 浴火重生 · 炎羽燎原 · 朱雀临世 · 赤焰长明 · 圣诞涅槃 · ',
+    id: 'phoenix', name: 'Phượng hoàng lửa thiêng', title: ['Phượng', 'hoàng', 'lửa', 'thiêng'], en: 'PHOENIX · REBORN IN FLAME',
+    desc: 'Phượng hoàng vươn cánh trăm mét trên đỉnh sao, lông vũ hóa lửa',
+    elements: els([['Phượng', '#ff4a2a'], ['Lửa', '#ff8a2a'], ['hoàng', '#ffd060'], ['thiêng', '#ff4a8a'], ['Nắng', '#fff0c0']]),
+    runeText: 'Phượng hót chín tầng mây · Tái sinh từ lửa · Cánh lửa rực đồng · Chu tước giáng trần · Lửa đỏ mãi sáng · Giáng sinh tái sinh · ',
     core: 'sun',
     tints: { outer: 0xffc890, pent: 0xffe8d0, core: 0xfff0d0, halo: 0xff9a5a, beam: [0xfff0d0, 0xff6a2a, 0xff4a8a], gate: 0xff9ab0, ground: 0xffb080, text: 0xff9a5a },
     lens: [1.0, 0.6, 0.32],
     summon: sky(0x1a0410, 0x6a1a20, 0xff8a2a, 0xff3a2a, 0xff4a8a),
     dawn: sky(0x200a20, 0x8a3a3a, 0xffc060, 0xff6a4a, 0xff7ab0),
-    text: ['Joy to the World', '凤 舞 九 天'],
+    text: ['Joy to the World', 'Phượng múa giữa trời'],
     textCols: [[1.0, 0.96, 0.8], [1.0, 0.84, 0.52], [1.0, 0.9, 0.72]],   // white-hot gold so the words cut through the fire
     signature: 'phoenix',
   },
   {
-    id: 'galaxy', name: '银河星轨', title: ['银', '河', '星', '轨'], en: 'GALAXY · SILENT NIGHT',
-    desc: '一整条旋臂星系在夜空诞生，缓缓旋转',
-    elements: els([['星', '#8ab8ff'], ['河', '#6af0e0'], ['月', '#e8e4ff'], ['辰', '#c070ff'], ['宇', '#ff8ad0']]),
-    runeText: '银河倒悬 · 星轨环宇 · 月照千山 · 辰光不灭 · 宇宙同心 · 平安夜 · ',
+    id: 'galaxy', name: 'Quỹ đạo ngân hà', title: ['Quỹ', 'đạo', 'ngân', 'hà'], en: 'GALAXY · SILENT NIGHT',
+    desc: 'Thiên hà xoắn ốc hiện ra giữa trời đêm, chầm chậm xoay',
+    elements: els([['Sao', '#8ab8ff'], ['Quỹ', '#6af0e0'], ['Trăng', '#e8e4ff'], ['Tinh', '#c070ff'], ['Vũ', '#ff8ad0']]),
+    runeText: 'Ngân hà treo ngược · Quỹ đạo vũ trụ · Trăng soi ngàn núi · Sao không tắt · Vũ trụ đồng tâm · Đêm an lành · ',
     core: 'spiral',
     tints: { outer: 0xc8d8ff, pent: 0xe8f0ff, core: 0xf0eaff, halo: 0x9ab0ff, beam: [0xf0f4ff, 0x6af0e0, 0xc070ff], gate: 0xc8a0ff, ground: 0xa8e8ff, text: 0xa8c0ff },
     lens: [0.72, 0.8, 1.0],
     summon: sky(0x020414, 0x0c1838, 0x2aa8a0, 0x3a4ad0, 0x8a3ad0),
     dawn: sky(0x02030f, 0x0e1236, 0x1e6a78, 0x2a3aa0, 0x7a2aa0),
-    text: ['Silent Night', '星 河 长 明'],
+    text: ['Silent Night', 'Ngân hà mãi sáng'],
     textCols: [[0.72, 0.86, 1.0], [0.5, 1.0, 0.9], [0.9, 0.62, 1.0]],
     signature: 'galaxy',
   },
   {
-    id: 'heart', name: '心之誓约', title: ['心', '之', '誓', '约'], en: 'HEART OATH · FOREVER YOURS',
-    desc: '星尘汇成一颗跳动的巨心，玫瑰花瓣漫天飘落',
-    elements: els([['爱', '#ff4f8a'], ['恋', '#ff8ab4'], ['心', '#ffd0e0'], ['誓', '#ffc070'], ['缘', '#c86aff']]),
-    runeText: '一眼万年 · 此心不渝 · 执子之手 · 与子偕老 · 岁岁年年 · 永远爱你 · ',
+    id: 'heart', name: 'Lời thề tình yêu', title: ['Lời', 'thề', 'tình', 'yêu'], en: 'HEART OATH · FOREVER YOURS',
+    desc: 'Bụi sao kết thành trái tim khổng lồ đang đập, cánh hồng rơi khắp trời',
+    elements: els([['Yêu', '#ff4f8a'], ['Thương', '#ff8ab4'], ['Tim', '#ffd0e0'], ['tình', '#ffc070'], ['kỳ', '#c86aff']]),
+    runeText: 'Một thoáng ngàn năm · Một lòng son sắt · Nắm tay nhau · Bên nhau đến già · Năm tháng bên nhau · Mãi yêu cậu · ',
     core: 'heart',
     tints: { outer: 0xffd0e0, pent: 0xfff0f4, core: 0xffe8ee, halo: 0xff8ab4, beam: [0xfff0f4, 0xff6a9a, 0xc86aff], gate: 0xff9ad0, ground: 0xffb8d8, text: 0xff8ab4 },
     lens: [1.0, 0.62, 0.78],
     summon: sky(0x1a0620, 0x5a1a4a, 0xff7ab0, 0xff4a7a, 0xc06aff),
     dawn: sky(0x1a0a30, 0x7a3a6a, 0xffa0c8, 0xff6a9a, 0xffc070),
-    text: ['I Love You', '永 远 爱 你'],
+    text: ['I Love You', 'Mãi mãi yêu cậu'],
     textCols: [[1.0, 0.62, 0.78], [1.0, 0.82, 0.6], [1.0, 0.42, 0.62]],
     signature: 'heart',
   },
@@ -245,7 +245,7 @@ function groundWave(colA, colB, { width = 0.45, flicker = 0 } = {}) {
 }
 
 // =====================================================================================================
-// ❄ 冰封王座 — a blizzard condenses into a colossal ice crystal that shatters on the star:
+// ❄ Ngai vàng băng giá — a blizzard condenses into a colossal ice crystal that shatters on the star:
 //   frost races over the valley floor, a crown of ice spires bursts out of the snow
 // =====================================================================================================
 function frostSignature({ root, glowTex }) {
@@ -375,7 +375,7 @@ function frostSignature({ root, glowTex }) {
 }
 
 // =====================================================================================================
-// ☄ 星陨天穹 — a constellation is drawn star by star across the sky, collapses into one blazing meteor
+// ☄ Mưa sao giữa trời — a constellation is drawn star by star across the sky, collapses into one blazing meteor
 //   that crashes onto the tree; then the whole sky falls in a meteor storm, each strike blooming on the snow
 // =====================================================================================================
 function starfallSignature({ root, glowTex, elements }) {
@@ -569,7 +569,7 @@ function starfallSignature({ root, glowTex, elements }) {
 const _p2 = new THREE.Vector3();
 
 // =====================================================================================================
-// 🔥 炎羽凤凰 — a fire tornado spirals up round the tree and feeds a newborn sun; the sun plunges into the
+// 🔥 Phượng hoàng lửa thiêng — a fire tornado spirals up round the tree and feeds a newborn sun; the sun plunges into the
 //   star, a ring of flame races over the snow, and a colossal phoenix unfolds from the blaze
 // =====================================================================================================
 function phoenixSignature({ root, glowTex }) {
@@ -778,7 +778,7 @@ function phoenixSignature({ root, glowTex }) {
 }
 
 // =====================================================================================================
-// 🌌 银河星轨 — the world goes dark; starlight is drawn up out of the snow into a black hole that forms in the
+// 🌌 Quỹ đạo ngân hà — the world goes dark; starlight is drawn up out of the snow into a black hole that forms in the
 //   sky, it collapses, a lance of light strikes the star, and a spiral galaxy is born overhead
 // =====================================================================================================
 function galaxySignature({ root, glowTex }) {
@@ -971,7 +971,7 @@ function galaxySignature({ root, glowTex }) {
 }
 
 // =====================================================================================================
-// 💗 心之誓约 — rose petals spiral up round the tree as heart lanterns rise; two ribbons of light (yours and
+// 💗 Lời thề tình yêu — rose petals spiral up round the tree as heart lanterns rise; two ribbons of light (yours and
 //   mine) twine up and meet in the star; a giant heart gathers and beats, each beat a pink wave over the snow
 // =====================================================================================================
 function heartSignature({ root, glowTex }) {

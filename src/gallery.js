@@ -1,13 +1,13 @@
 export const PHOTOS = [
-  { id: 'memory-01', src: '/photos/new/01.jpg', category: 'christmas', title: '冬夜星光记忆 · 01', kicker: '璀璨 · 珍藏', description: '在极光与暖灯交织的冬夜里，定格最温柔的一瞬。', downloadName: 'wonderland-photo-01.jpg', portrait: true },
-  { id: 'memory-02', src: '/photos/new/02.jpg', category: 'christmas', title: '冬夜星光记忆 · 02', kicker: '温暖 · 陪伴', description: '千万盏微小的圣诞灯火，都为你点亮此刻的笑意。', downloadName: 'wonderland-photo-02.jpg', portrait: true },
-  { id: 'memory-03', src: '/photos/new/03.jpg', category: 'christmas', title: '冬夜星光记忆 · 03', kicker: '雪夜 · 浪漫', description: '细雪轻轻落下，把美好的瞬间收藏进金色画框。', downloadName: 'wonderland-photo-03.jpg', portrait: true },
-  { id: 'memory-04', src: '/photos/new/04.jpg', category: 'christmas', title: '冬夜星光记忆 · 04', kicker: '星辰 · 心愿', description: '抬头是流动的北极光，身边是最值得珍惜的时光。', downloadName: 'wonderland-photo-04.jpg', portrait: true },
-  { id: 'memory-05', src: '/photos/new/05.jpg', category: 'nature', title: '冬夜星光记忆 · 05', kicker: '光影 · 留念', description: '暖金光晕与冬夜蓝调交错，帧帧皆如电影画面。', downloadName: 'wonderland-photo-05.jpg', portrait: true },
-  { id: 'memory-06', src: '/photos/new/06.jpg', category: 'nature', title: '冬夜星光记忆 · 06', kicker: '冬日 · 序章', description: '将这一刻的温度封存，留待每个冬天反复翻阅。', downloadName: 'wonderland-photo-06.jpg', portrait: true },
+  { id: 'memory-01', src: '/photos/new/01.jpg', category: 'christmas', title: 'Kỷ niệm đêm sao · 01', kicker: 'Rực rỡ · Kỷ niệm', description: 'Giữ lại khoảnh khắc dịu dàng giữa cực quang và ánh đèn đêm đông.', downloadName: 'wonderland-photo-01.jpg', portrait: true },
+  { id: 'memory-02', src: '/photos/new/02.jpg', category: 'christmas', title: 'Kỷ niệm đêm sao · 02', kicker: 'Ấm áp · Bên nhau', description: 'Muôn ánh đèn Giáng sinh thắp sáng nụ cười bạn.', downloadName: 'wonderland-photo-02.jpg', portrait: true },
+  { id: 'memory-03', src: '/photos/new/03.jpg', category: 'christmas', title: 'Kỷ niệm đêm sao · 03', kicker: 'Đêm tuyết · Lãng mạn', description: 'Tuyết nhẹ rơi, giữ phút giây đẹp trong khung vàng.', downloadName: 'wonderland-photo-03.jpg', portrait: true },
+  { id: 'memory-04', src: '/photos/new/04.jpg', category: 'christmas', title: 'Kỷ niệm đêm sao · 04', kicker: 'Sao trời · Ước nguyện', description: 'Trên đầu là cực quang, bên mình là những phút giây quý giá.', downloadName: 'wonderland-photo-04.jpg', portrait: true },
+  { id: 'memory-05', src: '/photos/new/05.jpg', category: 'nature', title: 'Kỷ niệm đêm sao · 05', kicker: 'Ánh sáng · Lưu niệm', description: 'Ánh vàng hòa sắc xanh đêm đông, từng khung hình đẹp như phim.', downloadName: 'wonderland-photo-05.jpg', portrait: true },
+  { id: 'memory-06', src: '/photos/new/06.jpg', category: 'nature', title: 'Kỷ niệm đêm sao · 06', kicker: 'Mùa đông · Lời mở đầu', description: 'Giữ hơi ấm này để mỗi mùa đông lại mở ra xem.', downloadName: 'wonderland-photo-06.jpg', portrait: true },
 ];
 
-export function createGallery({ onCapture, onOpen, onClose, onItemsChange, onViewerChange, onReturnToTree }) {
+export function createGallery({ initialItems = PHOTOS, onCapture, onOpen, onClose, onItemsChange, onViewerChange, onReturnToTree }) {
   const gallery = document.getElementById('gallery');
   const grid = document.getElementById('gallery-grid');
   const viewer = document.getElementById('photo-viewer');
@@ -15,7 +15,7 @@ export function createGallery({ onCapture, onOpen, onClose, onItemsChange, onVie
   const slideshowBtn = document.getElementById('viewer-slideshow');
   const uploadInput = document.getElementById('gallery-upload-input');
   const filters = [...document.querySelectorAll('[data-filter]')];
-  const items = [...PHOTOS];
+  const items = [...initialItems];
   let activeFilter = 'all';
   let visibleItems = [];
   let viewerIndex = 0;
@@ -34,7 +34,7 @@ export function createGallery({ onCapture, onOpen, onClose, onItemsChange, onVie
     const card = document.createElement('button');
     card.type = 'button';
     card.className = `photo-card${item.portrait ? ' portrait' : ''}`;
-    card.setAttribute('aria-label', `放大照片：${item.title}`);
+    card.setAttribute('aria-label', `Phóng to ảnh ${item.title}`);
     const imageWrap = document.createElement('span');
     imageWrap.className = 'photo-card-image';
     const image = document.createElement('img');
@@ -66,7 +66,7 @@ export function createGallery({ onCapture, onOpen, onClose, onItemsChange, onVie
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = `film-thumb${idx === viewerIndex ? ' active' : ''}`;
-      btn.setAttribute('aria-label', `切换到第 ${idx + 1} 张：${item.title}`);
+      btn.setAttribute('aria-label', `Chuyển sang ảnh ${idx + 1} – ${item.title}`);
       const img = document.createElement('img');
       img.src = item.src;
       img.alt = item.title;
@@ -91,13 +91,13 @@ export function createGallery({ onCapture, onOpen, onClose, onItemsChange, onVie
       const empty = document.createElement('div');
       empty.className = 'gallery-empty';
       const title = document.createElement('strong');
-      title.textContent = '第一张专属明信片，等你留下';
+      title.textContent = 'Hãy lưu tấm bưu thiếp đầu tiên';
       const copy = document.createElement('p');
-      copy.textContent = '回到会呼吸的圣诞场景，把此刻收藏到树上，或上传你的冬日照片。';
+      copy.textContent = 'Trở lại cảnh Giáng sinh để treo khoảnh khắc này lên cây hoặc thêm ảnh mùa đông của bạn.';
       const button = document.createElement('button');
       button.type = 'button';
       button.className = 'gallery-action';
-      button.textContent = '拍摄第一张明信片 ＋';
+      button.textContent = 'Chụp bưu thiếp đầu tiên ＋';
       button.addEventListener('click', capture);
       empty.append(title, copy, button);
       grid.append(empty);
@@ -118,7 +118,7 @@ export function createGallery({ onCapture, onOpen, onClose, onItemsChange, onVie
     }
     if (slideshowBtn) {
       slideshowBtn.classList.remove('active');
-      slideshowBtn.textContent = '自动放映 ▶';
+      slideshowBtn.textContent = 'Trình chiếu ▶';
     }
   }
 
@@ -129,7 +129,7 @@ export function createGallery({ onCapture, onOpen, onClose, onItemsChange, onVie
     }
     if (slideshowBtn) {
       slideshowBtn.classList.add('active');
-      slideshowBtn.textContent = '暂停放映 ❚❚';
+      slideshowBtn.textContent = 'Tạm dừng ❚❚';
     }
     slideshowTimer = setInterval(() => {
       if (viewer.hidden || gallery.hidden) {
@@ -231,9 +231,9 @@ export function createGallery({ onCapture, onOpen, onClose, onItemsChange, onVie
       id: `capture-${captureNumber}`,
       src: dataUrl,
       category: 'captures',
-      title: `我的圣诞奇境 · ${String(captureNumber).padStart(2, '0')}`,
-      kicker: '我的瞬间 · 实时 3D',
-      description: '这一刻只属于你的圣诞奇境，也已挂上树上的立体照片墙。',
+      title: `Xứ sở Giáng sinh của tôi · ${String(captureNumber).padStart(2, '0')}`,
+      kicker: 'Khoảnh khắc của tôi · Trực tiếp 3D',
+      description: 'Khoảnh khắc Giáng sinh của riêng bạn đã được treo lên cây.',
       downloadName: `christmas-wonderland-${String(captureNumber).padStart(2, '0')}.jpg`,
     });
     document.getElementById('capture-count').textContent = String(captureNumber + uploadNumber);
@@ -249,14 +249,14 @@ export function createGallery({ onCapture, onOpen, onClose, onItemsChange, onVie
       if (!file.type.startsWith('image/')) return;
       const url = URL.createObjectURL(file);
       uploadNumber += 1;
-      const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 18) || `我的冬日记忆 ${uploadNumber}`;
+      const cleanName = file.name.replace(/\.[^.]+$/, '').slice(0, 18) || `Kỷ niệm mùa đông của tôi ${uploadNumber}`;
       items.unshift({
         id: `upload-${uploadNumber}-${Date.now()}`,
         src: url,
         category: 'captures',
         title: cleanName,
-        kicker: '我的相册 · 已挂上圣诞树',
-        description: '仅保存在当前浏览器本地，已同步挂上圣诞树立体相框。',
+        kicker: 'Album của tôi · Đã treo lên cây',
+        description: 'Ảnh chỉ lưu trong trình duyệt này và đã được treo lên cây.',
         downloadName: file.name,
       });
     });

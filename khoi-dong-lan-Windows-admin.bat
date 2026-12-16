@@ -1,24 +1,24 @@
 @echo off
 chcp 65001 >nul
 echo ==================================================
-echo   圣诞奇境 · 局域网一键放行防火墙并启动 (纯 HTTP)
+echo   Xứ sở Giáng sinh · Mở cổng tường lửa và khởi động qua LAN (HTTP)
 echo ==================================================
 echo.
-echo [1/3] 正在放行 Windows 防火墙 TCP 5173 / 4173 端口...
+echo [1/3] Đang mở cổng TCP 5173 / 4173 trên tường lửa Windows...
 netsh advfirewall firewall delete rule name="ChristmasWonderland-5173" >nul 2>&1
 netsh advfirewall firewall delete rule name="ChristmasWonderland-4173" >nul 2>&1
 netsh advfirewall firewall add rule name="ChristmasWonderland-5173" dir=in action=allow protocol=TCP localport=5173 >nul 2>&1
 netsh advfirewall firewall add rule name="ChristmasWonderland-4173" dir=in action=allow protocol=TCP localport=4173 >nul 2>&1
 if %errorlevel%==0 (
-  echo [OK] 防火墙端口 5173 / 4173 已放行！
+  echo [OK] Cổng tường lửa 5173 / 4173 đã mở!
 ) else (
-  echo [提示] 请右键此脚本选择「以管理员身份运行」以自动放行防火墙端口。
+  echo [Gợi ý] Nhấp chuột phải và chọn chạy với quyền quản trị để mở cổng tường lửa.
 )
 echo.
-echo [2/3] 本机局域网访问地址：
+echo [2/3] Địa chỉ LAN của máy
 for /f "tokens=2 delims=:" %%a in ('ipconfig ^| findstr /i "IPv4"') do echo       http://%%a:5173/
 echo.
-echo [3/3] 正在启动 Vite 局域网服务...
+echo [3/3] Đang khởi động dịch vụ Vite qua LAN...
 if not exist node_modules (
   call npm install
 )

@@ -51,7 +51,7 @@ function coverTexture(texture, aspect = FRAME_ASPECT) {
 
 export function createTreePhotos(scene, initialItems, { onTextureLoad, textures, maxAnisotropy = 16 } = {}) {
   const root = new THREE.Group();
-  root.name = '圣诞树与悬浮轨道立体照片画廊';
+  root.name = 'Cây thông và phòng ảnh nổi';
   scene.add(root);
   const loader = new THREE.TextureLoader();
   const frames = [];

@@ -7,7 +7,7 @@ const dummy = new THREE.Object3D();
 
 export const MOOD_PRESETS = {
   aurora: {
-    name: '极光深冬',
+    name: 'Cực quang mùa đông',
     bg: 0x020510,
     fog: 0x040d1d,
     fogDensity: 0.0020,
@@ -30,7 +30,7 @@ export const MOOD_PRESETS = {
     exposure: 0.96,
   },
   bluehour: {
-    name: '玫瑰蓝调',
+    name: 'Hồng lam',
     bg: 0x080c20,
     fog: 0x141834,
     fogDensity: 0.0021,
@@ -53,7 +53,7 @@ export const MOOD_PRESETS = {
     exposure: 0.98,
   },
   moonlit: {
-    name: '银月冰霜',
+    name: 'Sương trăng bạc',
     bg: 0x020816,
     fog: 0x08162c,
     fogDensity: 0.0020,
@@ -76,7 +76,7 @@ export const MOOD_PRESETS = {
     exposure: 0.97,
   },
   hearth: {
-    name: '炉火暖夜',
+    name: 'Đêm lửa ấm',
     bg: 0x0a0712,
     fog: 0x18101c,
     fogDensity: 0.0021,
@@ -1601,7 +1601,7 @@ export function createEnvironment(scene, camera, textures, { onEnvTexture } = {}
       sanctuary.iceUniforms.uRippleAge.value = 10;
       snow.update(0, 0, pixelRatio, 0);
     },
-    update(t, wind, pixelRatio, motionScale = 1, sleighSignal = 0, eventTime = t, pulse = 0, snap = false) {
+    update(t, wind, pixelRatio, motionScale = 1, sleighSignal = 0, eventTime = t, pulse = 0, snap = false, snowDelay = 0) {
       const time = t * motionScale;
       const snowAge = eventTime - snowStart;
       const finaleAge = eventTime - finaleStart;
@@ -1654,7 +1654,7 @@ export function createEnvironment(scene, camera, textures, { onEnvTexture } = {}
         vl.intensity = (i === 0 ? 46 : 38) + Math.sin(time * 2.6 + i) * 5 + Math.sin(time * 6.1) * 2.5;
       });
 
-      snow.update(time, wind, pixelRatio, snowDance * Math.max(0.25, motionScale));
+      snow.update((eventTime - snowDelay) * motionScale, wind, pixelRatio, snowDance * Math.max(0.25, motionScale));
       moon.glow.material.opacity = 0.16 + Math.sin(time * 0.35) * 0.03 + snowDance * 0.1 + finale * 0.08;
       moon.glow.scale.setScalar(15.5 + snowDance * 3.5 + finale * 2.5);
       sanctuary.glow.material.opacity = 0.032 + Math.sin(time * 0.7) * 0.01 + snowDance * 0.03 + finale * 0.03 + pulse * 0.04;

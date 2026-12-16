@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 set -e
 echo "=================================================="
-echo "  圣诞奇境 · macOS / Linux 局域网启动脚本"
+echo "  Xứ sở Giáng sinh · macOS / Linux Khởi động qua LAN"
 echo "=================================================="
 if [ ! -d "node_modules" ]; then
   npm install
 fi
-echo "提示：如局域网设备仍无法访问，请在系统防火墙放行 TCP 5173 端口，并确保路由器未开启 AP 隔离。"
+echo "Nếu thiết bị trong LAN chưa truy cập được, hãy mở cổng TCP 5173 trên tường lửa và kiểm tra bộ định tuyến đã tắt chế độ cách ly AP."
 npm run dev

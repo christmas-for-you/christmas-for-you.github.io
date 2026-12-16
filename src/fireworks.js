@@ -390,12 +390,12 @@ export function createFireworks(scene) {
 
   return {
     setViewer(camera) { viewer = camera; },
-    update(t, pixelRatio) {
+    update(t, pixelRatio, auto = true) {
       uniforms.uPixelRatio.value = pixelRatio;
       const local = ((t % DURATION) + DURATION) % DURATION;
       const interval = DURATION / 16;
       const current = Math.floor(local / interval);
-      const autoLimit = Math.min(AUTO_SLOTS, maxSlots);
+      const autoLimit = auto ? Math.min(AUTO_SLOTS, maxSlots) : 0;
       for (let slotIndex = 0; slotIndex < autoLimit; slotIndex += 1) {
         const slot = slots[slotIndex];
         const wrapped = (((current - slotIndex) % 16) + 16) % 16;
@@ -408,7 +408,7 @@ export function createFireworks(scene) {
         tickSlot(slot, local);
       }
       for (let index = autoLimit; index < SLOTS; index += 1) {
-        if (index >= maxSlots) slots[index].id = -1;
+        if (index < AUTO_SLOTS || index >= maxSlots) slots[index].id = -1;
         tickSlot(slots[index], t);
       }
     },

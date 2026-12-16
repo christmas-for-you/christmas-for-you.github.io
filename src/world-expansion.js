@@ -176,7 +176,7 @@ export function createWorldExpansion(scene, textures) {
     gondolas.push(gondola);
   }
 
-  tagInteractive(ferrisGroup, 'ferris', '极光摩天轮', '点击加速旋转并绽放礼花');
+  tagInteractive(ferrisGroup, 'ferris', 'Vòng quay cực quang', 'Chạm để tăng tốc và bắn pháo hoa');
   root.add(ferrisGroup);
 
   // =========================================================================
@@ -258,15 +258,15 @@ export function createWorldExpansion(scene, textures) {
   carouselGlow.scale.set(8.0, 8.0, 1);
   carouselGroup.add(carouselGlow);
 
-  tagInteractive(carouselGroup, 'carousel', '圣诞旋转木马', '点击奏响八音盒并加速旋转');
+  tagInteractive(carouselGroup, 'carousel', 'Đu quay ngựa gỗ', 'Chạm để bật hộp nhạc và tăng tốc');
   root.add(carouselGroup);
 
   // =========================================================================
   // 3. NORDIC CHRISTMAS MARKET STALLS (Right-Foreground Snow Shore)
   // =========================================================================
   const marketPositions = [
-    { x: 13.8, z: 5.4, rot: -0.95, name: '热红酒圣诞屋' },
-    { x: 14.9, z: 0.8, rot: -1.35, name: '姜饼甜点铺' },
+    { x: 13.8, z: 5.4, rot: -0.95, name: 'Nhà rượu nóng' },
+    { x: 14.9, z: 0.8, rot: -1.35, name: 'Tiệm bánh gừng' },
   ];
   marketPositions.forEach((cfg) => {
     const stall = new THREE.Group();
@@ -324,7 +324,7 @@ export function createWorldExpansion(scene, textures) {
     }
 
     stall.add(counter, backWall, roof, roofSnow, awning, warmSign, stallGlow);
-    tagInteractive(stall, 'market', cfg.name, '点击领取一杯热腾腾的圣诞热可可');
+    tagInteractive(stall, 'market', cfg.name, 'Chạm để nhận ca cao nóng');
     root.add(stall);
   });
 
@@ -458,7 +458,7 @@ export function createWorldExpansion(scene, textures) {
   const smMom = makeSnowman(0.45, 0.35, 0.9, false);
   const smKid = makeSnowman(-0.15, 0.95, 0.58, false);
   snowmanGroup.add(smDad, smMom, smKid);
-  tagInteractive(snowmanGroup, 'snowman', '圣诞雪人家族', '点击让雪人一家欢快跳跃问好');
+  tagInteractive(snowmanGroup, 'snowman', 'Gia đình người tuyết', 'Chạm để người tuyết nhảy múa');
   root.add(snowmanGroup);
 
   // Crackling Stone Campfire beside Snowmen
@@ -519,7 +519,7 @@ export function createWorldExpansion(scene, textures) {
     depthWrite: false,
   }));
   campfireGroup.add(flameOuter, flameInner, fireGlow, embers);
-  tagInteractive(campfireGroup, 'campfire', '冬夜暖炉营火', '点击添柴升起漫天金色火星');
+  tagInteractive(campfireGroup, 'campfire', 'Lửa trại đêm đông', 'Chạm để thêm củi và ngắm tàn lửa vàng');
   root.add(campfireGroup);
 
   // =========================================================================
@@ -683,7 +683,7 @@ export function createWorldExpansion(scene, textures) {
   ctGlow.scale.set(5.5, 5.5, 1);
 
   clocktowerGroup.add(ctBase, ctShaft, ctRoof, ctTrim, ctSpire, clockRim, clockFace, minuteHand, hourHand, ctDoor, ctGlow);
-  tagInteractive(clocktowerGroup, 'clocktower', '北极圣诞钟楼邮局', '点击敲响午夜圣诞祈福钟声');
+  tagInteractive(clocktowerGroup, 'clocktower', 'Bưu điện tháp chuông', 'Chạm để rung chuông cầu phúc');
   root.add(clocktowerGroup);
 
   // =========================================================================
@@ -724,7 +724,7 @@ export function createWorldExpansion(scene, textures) {
     wmHub.add(sail);
   }
   windmillGroup.add(wmTower, wmCap, wmTrim, wmWin, wmHub);
-  tagInteractive(windmillGroup, 'windmill', '冰晶星光风车', '点击乘风加速转动极光风叶');
+  tagInteractive(windmillGroup, 'windmill', 'Cối xay gió pha lê', 'Chạm để tăng tốc cánh quạt');
   root.add(windmillGroup);
 
   // =========================================================================
@@ -758,7 +758,7 @@ export function createWorldExpansion(scene, textures) {
   const sLamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 6), warmBulbMat);
   sLamp.position.set(0, 1.12, 1.25);
   sleighProp.add(sBody, sBack, sTrim, sLamp);
-  tagInteractive(sleighProp, 'sleighprop', '圣诞老人礼盒雪橇', '点击洒下漫天圣诞金粉惊喜');
+  tagInteractive(sleighProp, 'sleighprop', 'Xe quà ông già Noel', 'Chạm để rắc bụi vàng');
   root.add(sleighProp);
 
   // =========================================================================

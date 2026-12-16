@@ -3,14 +3,14 @@ import { makeGlowTexture } from './utils.js';
 import { getSpellMode, drawEmblem, createSignature } from './spell-modes.js';
 
 /**
- * 五行天降 · Five Elements Heaven-Fall — a game-style ultimate-skill easter egg.
+ * Ngũ hành giáng thế · Five Elements Heaven-Fall — a game-style ultimate-skill easter egg.
  *
  *  0.0s  cast: the world dims, five elemental comets shoot up from the snow around the tree
  *  0.9s  a colossal Five-Elements magic circle (Ø ~64 m) inscribes itself across the sky, layer by layer
  *  3.4s  the circle charges — runes blaze, the core condenses into a star
  *  4.1s  a pillar of light slams down onto the Christmas tree (a visible falling front + shock rings)
  *  4.6s  impact: white flash, dome shockwave, ground ring, five-colour spark explosion, firework crown
- *  5.6s  the sparks fly back together into a giant shimmering "Merry Christmas · 圣诞快乐"
+ *  5.6s  the sparks fly back together into a giant shimmering "Merry Christmas · Giáng sinh an lành"
  * 12.5s  everything dissolves; the camera glides home
  */
 const TAU = Math.PI * 2;
@@ -19,17 +19,17 @@ const CIRCLE_R = 32;
 const TREE_TOP = 12.2;
 export const SPELL_DURATION = 13.2;
 
-// 五行: fire (south/top), earth, metal, water, wood — clockwise = the generating cycle 木→火→土→金→水
+// Ngũ hành: fire (south/top), earth, metal, water, wood — clockwise = the generating cycle Mộc→Hỏa→Thổ→Kim→Thủy
 // the active mode's elements / sigil text (set at the start of createFiveElementsSpell, used by the canvas art)
 let CORE_KIND = 'yinyang';
 let ELEMENTS = [
-  { ch: '火', color: '#ff5a48', hex: 0xff5a48 },
-  { ch: '土', color: '#ffb64a', hex: 0xffb64a },
-  { ch: '金', color: '#ffe48a', hex: 0xffe48a },
-  { ch: '水', color: '#5cc8ff', hex: 0x5cc8ff },
-  { ch: '木', color: '#6dff9e', hex: 0x6dff9e },
+  { ch: 'Hỏa', color: '#ff5a48', hex: 0xff5a48 },
+  { ch: 'Thổ', color: '#ffb64a', hex: 0xffb64a },
+  { ch: 'Kim', color: '#ffe48a', hex: 0xffe48a },
+  { ch: 'Thủy', color: '#5cc8ff', hex: 0x5cc8ff },
+  { ch: 'Mộc', color: '#6dff9e', hex: 0x6dff9e },
 ];
-let RUNE_TEXT = '五行相生 · 木生火 · 火生土 · 土生金 · 金生水 · 水生木 · 圣诞天降 · ';
+let RUNE_TEXT = 'Ngũ hành tương sinh · Mộc sinh Hỏa · Hỏa sinh Thổ · Thổ sinh Kim · Kim sinh Thủy · Thủy sinh Mộc · Giáng sinh về · ';
 
 const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const easeOut = (x) => 1 - Math.pow(1 - Math.min(1, Math.max(0, x)), 3);
@@ -100,7 +100,7 @@ function drawOuter(g, R) {
     g.stroke();
   }
   // rune text band
-  ringText(g, RUNE_TEXT + RUNE_TEXT, R * 0.875, R * 0.05, '#fff0c8');
+  ringText(g, RUNE_TEXT, R * 0.875, R * 0.05, '#fff0c8');
   // eight trigrams on the inner band
   const TRI = [[1, 1, 1], [0, 1, 1], [1, 0, 1], [0, 0, 1], [1, 1, 0], [0, 1, 0], [1, 0, 0], [0, 0, 0]];
   g.lineWidth = R * 0.008;
@@ -135,7 +135,7 @@ function drawPentacle(g, R) {
   });
   g.shadowBlur = R * 0.02;
   g.shadowColor = '#ffffff';
-  // 相生 generating circle through the nodes
+  // Tương sinh generating circle through the nodes
   g.strokeStyle = '#fff3d0';
   g.lineWidth = R * 0.012;
   g.beginPath(); g.arc(0, 0, nodeR, 0, TAU); g.stroke();
@@ -149,7 +149,7 @@ function drawPentacle(g, R) {
     g.beginPath(); g.moveTo(R * 0.035, 0); g.lineTo(-R * 0.02, -R * 0.025); g.lineTo(-R * 0.02, R * 0.025); g.closePath(); g.fill();
     g.restore();
   }
-  // 相克 overcoming star (pentagram), each edge coloured by the element it starts from
+  // Tương khắc overcoming star (pentagram), each edge coloured by the element it starts from
   for (let i = 0; i < 5; i += 1) {
     const [x0, y0] = pts[i];
     const [x1, y1] = pts[(i + 2) % 5];
@@ -194,10 +194,10 @@ function drawPentacle(g, R) {
       g.stroke();
     }
     g.fillStyle = e.color;
-    g.font = `700 ${R * 0.13}px "PingFang SC","Hiragino Sans GB","Microsoft YaHei",serif`;
+    g.font = `700 ${R * 0.075}px "Georgia","Hiragino Sans GB","Microsoft YaHei",serif`;
     g.textAlign = 'center';
     g.textBaseline = 'middle';
-    g.fillText(e.ch, 0, R * 0.006);
+    g.fillText(e.ch, 0, R * 0.006, R * 0.17);
     g.restore();
   });
 }
@@ -219,7 +219,7 @@ function drawCore(g, R) {
   }
   ring(R * 0.6, R * 0.012);
   if (CORE_KIND !== 'yinyang') { g.shadowBlur = R * 0.02; drawEmblem(g, CORE_KIND, R * 0.46); return; }
-  // 太极 yin-yang at the heart of the five elements
+  // Thái cực yin-yang at the heart of the five elements
   const r = R * 0.46;
   g.shadowBlur = 0;
   g.fillStyle = 'rgba(255,246,220,0.95)';
@@ -278,7 +278,7 @@ function circleMaterial(map, tint, layer) {
 }
 
 // ------------------------------------------------------------------ text targets
-function textTargets(lines = ['Merry Christmas', '圣 诞 快 乐']) {
+function textTargets(lines = ['Merry Christmas', 'Giáng sinh an lành']) {
   const cw = 1600;
   const ch = 560;
   const c = document.createElement('canvas');
@@ -816,17 +816,17 @@ export function createFiveElementsSpell(scene, { fireworks, audio, mode } = {}) 
   root.add(debris);
 
 
-  // ---------- giant elemental runes: 木 火 土 金 水 hover over the medallions, then slam into the core ----------
+  // ---------- giant elemental runes: Mộc Hỏa Thổ Kim Thủy hover over the medallions, then slam into the core ----------
   const RUNE_CH = M.runeChars || EL.map((e) => e.ch);
   const runes = ELEMENTS.map((e, i) => {
     const tex = canvasTex(256, (g, R) => {
       const c = new THREE.Color(e.hex);
       const css = `rgb(${(c.r * 255) | 0},${(c.g * 255) | 0},${(c.b * 255) | 0})`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.font = `bold ${R * 1.15}px "STKaiti","KaiTi","Songti SC",serif`;
+      g.font = `bold ${R * 0.65}px "Georgia","KaiTi","Songti SC",serif`;
       g.shadowColor = css; g.shadowBlur = 26;
-      g.fillStyle = css; g.fillText(RUNE_CH[i], 0, R * 0.04);
-      g.shadowBlur = 8; g.fillStyle = '#fffaf0'; g.fillText(RUNE_CH[i], 0, R * 0.04);
+      g.fillStyle = css; g.fillText(RUNE_CH[i], 0, R * 0.04, R * 1.6);
+      g.shadowBlur = 8; g.fillStyle = '#fffaf0'; g.fillText(RUNE_CH[i], 0, R * 0.04, R * 1.6);
       g.lineWidth = 3; g.strokeStyle = css; g.beginPath(); g.arc(0, 0, R * 0.9, 0, TAU); g.stroke();
     });
     const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false });
