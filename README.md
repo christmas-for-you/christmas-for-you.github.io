@@ -32,7 +32,7 @@ Chạm dấu sáp để mở thư và vào toàn màn hình nếu trình duyệt
 
 ## Đêm hội tự động
 
-Ở cảnh cuối, lời tỏ tình hiện từng chữ và ngắt nhẹ ở dấu câu. Khi gõ xong, hai nút và bé sóc cổ vũ “Đồng ý đi! Đồng ý đi!” xuất hiện. Khi bật chế độ giảm chuyển động, toàn bộ thư và hai nút hiện ngay, sóc đứng yên.
+Ở cảnh cuối, lời tỏ tình hiện từng chữ và ngắt nhẹ ở dấu câu. Sau đó, câu “Mình hẹn hò nhé” được gõ trên một dòng riêng căn giữa. Khi gõ xong, hai nút và bé sóc cổ vũ “Đồng ý đi! Đồng ý đi!” xuất hiện. Khi bật chế độ giảm chuyển động, toàn bộ thư và hai nút hiện ngay, sóc đứng yên.
 
 Khi chọn **Đồng ý**, sóc bật lên, cười tít mắt và giơ bảng. Sửa nội dung bảng tại `#show-thanks figcaption` trong `index.html`. Hai biểu cảm nằm trong `public/ui/squirrel.svg`, với `#happy` dành cho cảnh giơ bảng.
 

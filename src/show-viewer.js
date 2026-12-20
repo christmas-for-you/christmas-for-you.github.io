@@ -11,6 +11,7 @@ export function createShowViewer({ cues, onFinish }) {
   const fullscreen = document.getElementById('show-fullscreen');
   const ending = document.getElementById('show-ending');
   const question = document.getElementById('show-question');
+  const invitation = document.getElementById('show-invitation');
   const choices = document.getElementById('show-choices');
   const thanks = document.getElementById('show-thanks');
   const no = document.getElementById('show-no');
@@ -88,7 +89,7 @@ export function createShowViewer({ cues, onFinish }) {
     viewer.hidden = false;
     ending.hidden = true;
     choices.hidden = thanks.hidden = true;
-    question.hidden = false;
+    question.hidden = invitation.hidden = false;
     no.classList.remove('dodging');
     renderLyrics(null);
     playing = true;
@@ -104,35 +105,43 @@ export function createShowViewer({ cues, onFinish }) {
     choices.hidden = false;
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-    const message = question.textContent.trim().normalize();
+    ending.setAttribute('aria-busy', 'true');
+    invitation.style.visibility = 'hidden';
+    typeText(question, 34, () => {
+      invitation.style.visibility = '';
+      typeText(invitation, 70, () => ending.removeAttribute('aria-busy'));
+    });
+  }
+
+  function typeText(element, interval, done) {
+    const message = element.textContent.trim().normalize();
     const typed = document.createTextNode('');
     // Reserve the complete paragraph so words stay on the same lines while typing.
     const remaining = document.createElement('span');
     remaining.style.visibility = 'hidden';
     remaining.textContent = message;
-    ending.setAttribute('aria-busy', 'true');
-    question.replaceChildren(typed, remaining);
+    element.replaceChildren(typed, remaining);
     let index = 0;
     let next = performance.now();
     function type(now) {
       if (now >= next) {
         while (index < message.length && now >= next) {
           const char = message[index++];
-          next += /[.!?…]/.test(char) ? 340 : /[,:]/.test(char) ? 150 : 34;
+          next += /[.!?…]/.test(char) ? 340 : /[,:]/.test(char) ? 150 : interval;
         }
         typed.data = message.slice(0, index);
         remaining.textContent = message.slice(index);
-        if (question.scrollHeight > question.clientHeight) {
+        if (element.scrollHeight > element.clientHeight) {
           const line = remaining.getClientRects()[0];
-          if (line && line.bottom > question.getBoundingClientRect().bottom) {
-            question.scrollTop += question.clientHeight * .7;
+          if (line && line.bottom > element.getBoundingClientRect().bottom) {
+            element.scrollTop += element.clientHeight * .7;
           }
         }
       }
       if (index < message.length) requestAnimationFrame(type);
       else {
         remaining.remove();
-        ending.removeAttribute('aria-busy');
+        done();
       }
     }
     requestAnimationFrame(type);
@@ -185,7 +194,7 @@ export function createShowViewer({ cues, onFinish }) {
   }
 
   document.getElementById('show-yes').addEventListener('click', () => {
-    question.hidden = choices.hidden = true;
+    question.hidden = invitation.hidden = choices.hidden = true;
     thanks.hidden = false;
   });
 

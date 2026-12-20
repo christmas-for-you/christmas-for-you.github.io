@@ -4984,6 +4984,13 @@ body.spell-ui-return > *:not(#experience):not(#spell-fx):not(script):not(.fallba
   max-width: 34em; margin: auto; max-height: calc(80dvh - 150px);
   overflow-y: auto; pointer-events: auto;
 }
+#show-invitation {
+  margin: 10px auto 0;
+  text-align: center;
+  white-space: nowrap;
+  font-size: clamp(20px, 3vw, 30px);
+  line-height: 1.2;
+}
 #show-ending[aria-busy] #show-choices { visibility: hidden; }
 #show-choices {
   display: grid; grid-template-columns: auto repeat(2, min(27vw, 108px)); gap: min(3vw, 16px);
