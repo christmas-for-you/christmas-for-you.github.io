@@ -190,6 +190,7 @@ a:focus-visible {
   position: relative;
   width: 100vw;
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
@@ -789,6 +790,7 @@ body.letter-open .cinema-exit {
   position: relative;
   width: min(504px, 92vw);
   max-height: calc(100vh - 38px);
+  max-height: calc(100dvh - 38px);
   overflow-y: auto;
   border-radius: 14px;
   background:
@@ -4640,6 +4642,8 @@ body.letter-open #canvas-host canvas {
 .letter-card.visible .letter-body p:nth-child(3) { animation-delay: 1.35s; }
 .letter-card.visible .letter-body p:nth-child(4) { animation-delay: 1.75s; }
 .letter-card.visible .letter-body p:nth-child(5) { animation-delay: 2.2s; }
+.letter-card.visible .letter-body p:nth-child(6) { animation-delay: 2.6s; }
+.letter-card.visible .letter-body p:nth-child(7) { animation-delay: 3s; }
 @keyframes lineIn { to { opacity: 1; transform: none; filter: none; } }
 .letter-body .letter-love-line {
   margin-top: 4px;
@@ -4658,6 +4662,9 @@ body.letter-open #canvas-host canvas {
 }
 .letter-sign span { font-family: var(--font-display); color: #8c1d2e; }
 .letter-enter { background-image: linear-gradient(120deg, #9e1830, #c8324a 45%, #e0a24a); }
+@media (max-width: 480px) {
+  .letter-enter { padding-inline: 14px; letter-spacing: .04em; text-wrap: balance; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .letter-card.visible .letter-body p { animation: none; opacity: 1; transform: none; filter: none; }
@@ -4969,13 +4976,88 @@ body.spell-ui-return > *:not(#experience):not(#spell-fx):not(script):not(.fallba
 }
 #show-ending {
   margin: 0; position: absolute; bottom: 0; width: 100%; text-align: center; text-wrap: balance;
-  padding: 13vh 5vw max(6vh, env(safe-area-inset-bottom));
-  background: linear-gradient(transparent, #03091dc9 44%, #03091de6); overflow-wrap: anywhere;
-  font: 600 clamp(23px, 4.4vw, 46px)/1.35 var(--font-display); text-shadow: 0 2px 6px #03091d, 0 2px 14px #080d28;
+  padding: 12vh 4vw max(3vh, env(safe-area-inset-bottom));
+  background: linear-gradient(transparent, #03091dd9 24%, #03091de6); overflow-wrap: anywhere;
+  font: 600 clamp(18px, 2.1vw, 28px)/1.35 var(--font-display); text-shadow: 0 2px 6px #03091d, 0 2px 14px #080d28;
 }
-#show-ending p { margin: 0; }
-#show-viewer #show-replay { margin-top: 18px; padding-inline: 26px; font-family: var(--font-sans); }
+#show-question {
+  max-width: 34em; margin: auto; max-height: calc(80dvh - 150px);
+  overflow-y: auto; pointer-events: auto;
+}
+#show-ending[aria-busy] #show-choices { visibility: hidden; }
+#show-choices {
+  display: grid; grid-template-columns: auto repeat(2, min(27vw, 108px)); gap: min(3vw, 16px);
+  align-items: center; justify-content: center; margin-top: 48px;
+}
+.squirrel-cheer { position: relative; width: min(29vw, 18vh, 150px); pointer-events: none; }
+.squirrel-cheer img { display: block; width: 100%; }
+.cheer-call {
+  position: absolute; bottom: 110%; left: 10%; white-space: nowrap;
+  padding: 7px 14px; border-radius: 20px; background: #fff0da; color: #9f2344;
+  font: 700 clamp(13px, 3.6vw, 16px)/1.3 var(--font-sans); text-shadow: none;
+}
+.cheer-call::after {
+  content: ""; position: absolute; top: 98%; left: min(10vw, 48px);
+  border: 7px solid transparent; border-top: 9px solid #fff0da;
+}
+.cheer-call span { display: inline-block; }
+.cheer-call span + span { margin-left: .35em; }
+.squirrel-cheer::before, .squirrel-cheer::after {
+  content: "♥"; position: absolute; top: 22%; left: -4%; color: #ff96a9; text-shadow: none;
+}
+.squirrel-cheer::after { left: 88%; color: #ffced5; }
+#show-thanks {
+  position: relative; margin: auto; width: min(92vw, 65dvh, 480px);
+  container-type: inline-size;
+}
+#show-thanks img { display: block; width: 76%; margin: 0 auto; position: relative; left: 3%; }
+#show-thanks figcaption {
+  position: relative; margin-top: -17%; padding: 7% 6% 6%; border-radius: 5cqw;
+  border: 1cqw solid #9a532f; background: linear-gradient(#fff7df, #ffe2b9);
+  box-shadow: inset 0 0 0 1cqw #fff6da, inset 0 0 0 1.4cqw #dba264, 0 1cqw #673326;
+  color: #781831; text-shadow: none; font: 600 5.5cqw/1.15 var(--font-display);
+}
+#show-thanks figcaption::before, #show-thanks figcaption::after {
+  content: ""; position: absolute; top: -5cqw; left: 28%; width: 10cqw; height: 8cqw;
+  border: .85cqw solid #713423; border-radius: 50%; background: linear-gradient(#ffcf85, #ffeac7);
+}
+#show-thanks figcaption::after { left: auto; right: 28%; }
+#show-ending button { font-family: var(--font-sans); }
+#show-ending #show-yes { background: #9f2344; border-color: #ffb9bd; color: white; }
+#show-no.dodging { position: absolute; width: 108px; }
+@media (max-height: 500px) {
+  #show-ending { padding: 12px 4vw; font-size: 17px; }
+  #show-thanks { width: min(90vw, 81dvh); }
+  #show-question { max-height: calc(78dvh - 110px); }
+}
 @media (prefers-reduced-motion: no-preference) {
-  #show-ending { animation: showGreeting 1.4s ease-out both; }
-  @keyframes showGreeting { from { opacity: 0; transform: translateY(12px); } }
+  .cheer-call span { animation: cheerBeat 2.4s ease-out infinite; }
+  .squirrel-cheer::before, .squirrel-cheer::after { animation: cheerHeart 2.4s ease-out infinite both; }
+  .cheer-call span + span, .squirrel-cheer::after { animation-delay: .7s; }
+  .squirrel-cheer img { animation: cheerHop 2.4s ease-in-out infinite; }
+  @keyframes cheerHop {
+    10%, 39% { transform: translateY(-7%); }
+    22%, 54% { transform: none; }
+  }
+  #show-thanks img { animation: happyJump .8s ease-out both; }
+  #show-thanks figcaption { animation: liftSign .55s .21s ease-out both; }
+  @keyframes happyJump {
+    from { transform: translateY(35%); opacity: 0; }
+    36% { transform: translateY(-9%); opacity: 1; }
+    62% { transform: translateY(3%); }
+    80% { transform: translateY(-2%); }
+  }
+  @keyframes liftSign {
+    from { transform: translateY(80%) rotate(-5deg); opacity: 0; }
+    65% { transform: translateY(-5%) rotate(1deg); opacity: 1; }
+  }
+  @keyframes cheerBeat {
+    10% { transform: translateY(-3px) scale(1.08); color: #e32855; }
+    25% { transform: none; }
+  }
+  @keyframes cheerHeart {
+    0%, 40%, 100% { opacity: 0; }
+    10% { opacity: 1; }
+    40%, 100% { transform: translateY(-1.2em) rotate(15deg); }
+  }
 }

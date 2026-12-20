@@ -4,7 +4,7 @@
 
 **Thư Giáng sinh gửi bạn · A Christmas Letter to You**
 
-Mở thư rồi chọn **Cùng mình bước vào** để xem Đêm hội 3D.
+Chạm dấu sáp để mở thư và vào toàn màn hình nếu trình duyệt cho phép. Chọn **Xem anh đã chuẩn bị gì nào ✨** để xem Đêm hội 3D. Nếu trình duyệt từ chối toàn màn hình, thiệp vẫn mở trong cửa sổ hiện tại.
 
 ![Three.js](https://img.shields.io/badge/Three.js-r180-black)
 ![Vite](https://img.shields.io/badge/Vite-7-646CFF)
@@ -32,9 +32,17 @@ Mở thư rồi chọn **Cùng mình bước vào** để xem Đêm hội 3D.
 
 ## Đêm hội tự động
 
-Bản mặc định chỉ hiển thị lá thư, trình diễn và lời chúc cuối. Lời tiếng Anh hiện theo giọng hát ở cạnh dưới màn hình. Lời chúc xuất hiện khi bài hát kết thúc. Nếu thay bài nhạc, hãy cập nhật lời và mốc thời gian trong `src/lyrics.js`. Bản nhạc hiện tại dài 90 giây. Từ giây 44,5, các ngôi sao gom nhẹ vào giữa. Đúng chữ “So” ở giây 47,5, trái tim hồng bung ra trong 0,25 giây, sáng thêm một nhịp ở giây 61,3 rồi tan vào tháp ánh sáng từ giây 71 đến 73. Ảnh mẫu, camera và phím tắt tương tác đều tắt.
+Ở cảnh cuối, lời tỏ tình hiện từng chữ và ngắt nhẹ ở dấu câu. Khi gõ xong, hai nút và bé sóc cổ vũ “Đồng ý đi! Đồng ý đi!” xuất hiện. Khi bật chế độ giảm chuyển động, toàn bộ thư và hai nút hiện ngay, sóc đứng yên.
 
-Đặt đoạn nhạc đã cắt vào `public/audio/christmas-tree.mp3` hoặc `public/audio/christmas-tree.m4a` rồi khởi động lại Vite hoặc build lại. MP3 được ưu tiên nếu có cả hai tệp. Đêm hội chạy theo thời lượng nhạc, hoặc trong 60 giây nếu chưa có tệp. Chuyển thẻ sẽ tạm dừng trình diễn. Chọn **Xem lại** để phát lại từ đầu.
+Khi chọn **Đồng ý**, sóc bật lên, cười tít mắt và giơ bảng. Sửa nội dung bảng tại `#show-thanks figcaption` trong `index.html`. Hai biểu cảm nằm trong `public/ui/squirrel.svg`, với `#happy` dành cho cảnh giơ bảng.
+
+Khi màn trình diễn kết thúc, **Đôi Lời – Hoàng Dũng** tự phát từ giây 10,45 để bỏ khoảng lặng đầu bản thu và tiếp tục sau khi chọn **Đồng ý**. Cảnh cuối giữ nguyên, không chạy lại lời bài hát. Nút bật/tắt nhạc giữ lựa chọn từ bài đầu. Vite tìm tệp `.m4a` chứa `VeJFayj_aZ0` trong `public/audio/` lúc khởi động hoặc build. Nếu thiếu tệp, cảnh cuối vẫn hiện và không có nhạc nền.
+
+Camera đi theo nhạc, từ góc thấp nhìn lên cây thông đến góc cao nhìn xuống ngân hà. Khi sao hội tụ, máy trở về chính diện rồi lướt nhẹ quanh trái tim. Đến đoạn đèn trời, máy hạ thấp, nâng lên để lấy toàn cảnh pháo hoa và dừng ở khung hình cây thông Sương bạc. Bật chế độ giảm chuyển động trên thiết bị để giảm biên độ quay.
+
+Bản mặc định hiển thị lá thư, màn trình diễn và lời tỏ tình cuối. Lời tiếng Anh hiện theo giọng hát ở cạnh dưới màn hình. Khi bài hát kết thúc, chọn **Đồng ý** để hiện lời nhắn cuối. Nút **Từ chối** sẽ né con trỏ hoặc ngón tay khi chạm. Câu trả lời chỉ hiện trên màn hình, không lưu hay gửi đi. Nếu thay bài nhạc, hãy cập nhật lời và mốc thời gian trong `src/lyrics.js`. Bản nhạc hiện tại dài 90 giây. Từ giây 44,5, các ngôi sao gom nhẹ vào giữa. Đúng chữ “So” ở giây 47,5, trái tim hồng bung ra trong 0,25 giây, sáng thêm một nhịp ở giây 61,3 rồi tan vào tháp ánh sáng từ giây 71 đến 73. Ở 95% thời lượng bài nhạc, cây thông tụ lại và chuyển sang màu Sương bạc (`ice`), giữ màu này suốt lời tỏ tình. Ảnh mẫu, camera và phím tắt tương tác đều tắt.
+
+Đặt đoạn nhạc đã cắt vào `public/audio/christmas-tree.mp3` hoặc `public/audio/christmas-tree.m4a` rồi khởi động lại Vite hoặc build lại. MP3 được ưu tiên nếu có cả hai tệp. Đêm hội chạy theo thời lượng nhạc, hoặc trong 60 giây nếu chưa có tệp. Chuyển thẻ sẽ tạm dừng trình diễn.
 
 Để khôi phục bản tương tác, bỏ lớp `viewer-only` khỏi thẻ `body` trong `index.html`. Các ảnh chụp và hướng dẫn tính năng nâng cao bên dưới dành cho bản tương tác.
 
@@ -91,7 +99,7 @@ npm ci
 npm run dev
 ```
 
-Nếu đã có mã nguồn, chỉ cần chạy hai lệnh cuối trong thư mục dự án. Mở <http://localhost:5173/>, chạm dấu sáp rồi chọn **Cùng mình bước vào**.
+Nếu đã có mã nguồn, chỉ cần chạy hai lệnh cuối trong thư mục dự án. Mở <http://localhost:5173/>, chạm dấu sáp rồi chọn **Xem anh đã chuẩn bị gì nào ✨**.
 
 Để tạo và xem thử bản triển khai, chạy `npm run build` rồi `npm run preview`.
 
@@ -229,7 +237,7 @@ Mã nguồn theo [giấy phép MIT](LICENSE). Ảnh, phông chữ và tài nguy�
 
 # English
 
-The default view plays a single show with a star heart and no photos. Add a trimmed track at `public/audio/christmas-tree.mp3` or `public/audio/christmas-tree.m4a` and restart Vite or rebuild. The silent version lasts 60 seconds. Remove the `viewer-only` body class to restore the interactive features described below.
+The default view plays a single show with a star heart and no photos. At the end, accepting displays the final message locally. The decline button moves away on hover or touch. Add a trimmed track at `public/audio/christmas-tree.mp3` or `public/audio/christmas-tree.m4a` and restart Vite or rebuild. The silent version lasts 60 seconds. Remove the `viewer-only` body class to restore the interactive features described below.
 
 **Christmas Wonderland · 3D Christmas Tree**
 

@@ -1,0 +1,91 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 220" fill="#f59a50" stroke="#713423" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="fur" cx=".44" cy=".34" r=".7">
+      <stop stop-color="#ffcf78"/><stop offset=".65" stop-color="#f79b50"/><stop offset="1" stop-color="#d96337"/>
+    </radialGradient>
+    <radialGradient id="blush">
+      <stop stop-color="#ff7178"/><stop offset="1" stop-color="#ff9690" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="iris" x2="0" y2="1">
+      <stop stop-color="#24182a"/><stop offset=".67" stop-color="#502133"/><stop offset="1" stop-color="#bf653a"/>
+    </linearGradient>
+    <g id="eye" stroke="none">
+      <ellipse rx="13" ry="17" fill="url(#iris)"/>
+      <circle cx="-4" cy="-7" r="5" fill="white"/><circle cx="6" cy="3" r="2.5" fill="white"/>
+      <path d="M-6 11Q0 15 6 10" fill="none" stroke="#ffca75" stroke-width="2"/>
+    </g>
+    <g id="ear">
+      <path d="M4 44Q-8 7 9 3Q28 0 40 34" fill="url(#fur)"/>
+      <path d="M10 36Q3 12 13 12Q22 13 31 34" fill="#ffada1" stroke="none"/>
+    </g>
+  </defs>
+  <style>
+    .joy, #happy:target .hope { display: none }
+    #happy:target .joy { display: inline }
+    #happy:target .head { transform: rotate(-5deg) }
+    .head { transform-origin: 111px 144px }
+    .tail { transform-origin: 164px 191px }
+    .eyes { transform-origin: 111px 98px }
+    .ears { transform-origin: 111px 56px }
+    .nut { transform-origin: 111px 184px }
+    @media (prefers-reduced-motion: no-preference) {
+      #happy:not(:target) .head { animation: tilt 4.8s ease-in-out infinite }
+      .tail { animation: sway 1.2s ease-in-out infinite alternate }
+      .ears { animation: perk 2.4s ease-in-out infinite }
+      .eyes { animation: blink 4.8s infinite }
+      .nut { animation: hug 2.4s ease-in-out infinite }
+      .call { animation: sing 2.4s ease-in-out infinite; transform-origin: 111px 130px }
+      @keyframes tilt { 0%,100% { transform: rotate(-4deg) } 40%,66% { transform: rotate(5deg) } }
+      @keyframes sway { from { transform: rotate(-9deg) } to { transform: rotate(4deg) } }
+      @keyframes perk { 10%,39% { transform: scale(.96,1.1) } 22%,55% { transform: none } }
+      @keyframes blink { 0%,47%,51%,100% { transform: none } 49% { transform: scaleY(.06) } 65%,90% { transform: translateX(5px) } }
+      @keyframes hug { 10%,39% { transform: translateY(-7px) } 24%,60% { transform: none } }
+      @keyframes sing { 0%,24%,54%,100% { transform: scale(.65,.22) } 10%,39% { transform: none } }
+    }
+  </style>
+  <g id="happy">
+    <g class="tail">
+      <path fill="url(#fur)" d="M139 201Q228 216 231 139C235 60 174 57 171 96Q170 125 200 119Q184 142 136 144Z"/>
+      <path fill="#fff0c4" stroke="none" d="M222 103Q196 82 191 104Q200 99 206 111Q181 130 173 102C166 77 205 65 222 103"/>
+      <path fill="none" stroke="#ffdc90" stroke-width="7" d="M214 139Q210 173 175 180"/>
+    </g>
+    <ellipse cx="111" cy="170" rx="55" ry="44" fill="url(#fur)"/>
+    <ellipse cx="111" cy="181" rx="37" ry="31" fill="#fff0cd" stroke="none"/>
+    <ellipse cx="74" cy="203" rx="21" ry="12"/><ellipse cx="148" cy="203" rx="21" ry="12"/>
+    <path fill="#c52b48" d="M67 145Q44 148 28 180L44 178L48 189Q66 176 77 155"/>
+    <rect x="54" y="135" width="115" height="28" rx="14" fill="#eb4150"/>
+    <g class="head">
+      <g class="ears"><use href="#ear" x="38" y="6"/><use href="#ear" transform="translate(184 6) scale(-1 1)"/></g>
+      <path fill="url(#fur)" d="M32 83Q37 35 97 26L89 17Q103 14 116 22L116 13Q132 17 137 29Q185 39 190 83C230 146 153 154 111 154S-8 146 32 83Z"/>
+      <path fill="#fff2d5" stroke="none" d="M30 107C39 85 74 93 91 107Q111 94 131 107C148 93 183 85 192 107C211 163 11 163 30 107"/>
+      <g stroke="none" fill="url(#blush)">
+        <ellipse cx="51" cy="121" rx="26" ry="17"/><ellipse cx="171" cy="121" rx="26" ry="17"/>
+      </g>
+      <path d="M44 119l-3 5m12-5-3 5m119-5-3 5m12-5-3 5" stroke="#fff0c5" stroke-width="2"/>
+      <g class="hope">
+        <path d="M65 64q10 0 16-7m60 0q6 7 16 7" fill="none" stroke-width="4"/>
+        <g class="eyes"><use href="#eye" x="78" y="97"/><use href="#eye" x="148" y="97"/></g>
+        <ellipse class="call" cx="111" cy="130" rx="8" ry="9" fill="#b5364e"/>
+      </g>
+      <g class="joy">
+        <path d="M59 102q14-22 28 0m48 0q14-22 28 0" stroke="#412332" stroke-width="7" fill="none"/>
+        <path d="M94 122Q111 128 128 122Q125 144 111 144Q97 144 94 122Z" fill="#82253f"/>
+        <path d="M101 136Q111 129 121 136Q111 149 101 136" fill="#ff8b91" stroke="none"/>
+      </g>
+      <g fill="none" stroke="#482b36" stroke-width="4">
+        <circle cx="73" cy="96" r="31"/><circle cx="149" cy="96" r="31"/>
+        <path d="M104 96q7-7 14 0M42 92l-10-5m148 5 10-5"/>
+        <path d="M51 88q3-9 12-12m64 12q3-9 12-12" stroke="white" opacity=".78"/>
+      </g>
+      <path d="M105 111Q111 108 117 111Q111 121 105 111" fill="#54232a"/>
+    </g>
+    <g class="hope nut">
+      <path d="M90 177Q88 199 111 207Q134 199 132 177" fill="#e89732"/>
+      <path d="M110 169q5-11 10-10" stroke-width="5"/>
+      <path d="M87 181C83 160 139 160 135 181Z" fill="#99452a"/>
+      <path d="M96 174l5-3m8 3 5-3" stroke="#ffc56c"/>
+      <ellipse cx="82" cy="180" rx="15" ry="14" fill="#ffe4b8"/>
+      <ellipse cx="140" cy="180" rx="15" ry="14" fill="#ffe4b8"/>
+    </g>
+  </g>
+</svg>

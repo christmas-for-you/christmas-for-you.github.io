@@ -105,7 +105,8 @@ function init() {
   controls.minDistance = 2.4;
   controls.maxDistance = 66;
   controls.minPolarAngle = 0.18;
-  controls.maxPolarAngle = Math.PI * 0.485;
+  const maxPolarAngle = Math.PI * 0.485;
+  controls.maxPolarAngle = maxPolarAngle;
   controls.enablePan = false;
   controls.autoRotateSpeed = 0.16;
 
@@ -491,6 +492,10 @@ function init() {
   function openEnvelope() {
     if (envelopeOpened) return;
     envelopeOpened = true;
+    if (viewerOnly && document.fullscreenEnabled && !document.fullscreenElement) {
+      // Use the opening gesture and keep the letter usable if fullscreen is denied.
+      document.documentElement.requestFullscreen({ navigationUI: 'hide' }).catch(() => {});
+    }
     letterEnvelope.style.transform = '';
     letterStage?.classList.add('is-open');
     // Fill the two seal halves with copies of the wax medallion, then crack → split → open.
@@ -746,7 +751,10 @@ function init() {
         triggerPartyMode();
         grandArch.triggerPalace();
       }],
-      [.95, triggerGather],
+      [.95, () => {
+        tree.setTheme('ice');
+        triggerGather();
+      }],
     ],
     onFinish() { state.sleighSignal = 0; },
   }) : null;
@@ -3014,8 +3022,47 @@ function init() {
     updateMeteors();
   }
 
-  const heartCenter = new THREE.Vector3(0, 7.2, 0);
-  const front = new THREE.Vector3();
+  // Seconds on the 90s edit, azimuth and elevation (radians), distance, aim height.
+  const showShots = [
+    [0, .52, 0, 24, 5.5],
+    [11, .16, -.20, 21, 5.9],
+    [23, -.74, .86, 22, 6.6],
+    [33, .36, .32, 22, 7],
+    [gatherStars, 0, 0, 20, 7.2],
+    [chorus, 0, 0, 18, 7.2],
+    [56, -.13, .06, 19, 7.2],
+    [reprise, 0, 0, 18, 7.2],
+    [67, .08, -.04, 17.5, 7.2],
+    [dissolve, 0, 0, 19, 7.2],
+    [76, -.32, -.19, 22, 8.1],
+    [82, .12, .31, 27, 6.5],
+    [87, .52, 0, 24, 5.5],
+  ];
+  const shotPosition = new THREE.Vector3();
+  function updateShowCamera(seconds) {
+    const view = panoramaView();
+    let i = 1;
+    while (i < showShots.length - 1 && seconds > showShots[i][0]) i++;
+    const from = showShots[i - 1], to = showShots[i];
+    const k = smoothstep(from[0], to[0], seconds);
+    const yaw = THREE.MathUtils.lerp(from[1], to[1], k);
+    const pitch = THREE.MathUtils.lerp(from[2], to[2], k);
+    const distance = THREE.MathUtils.lerp(from[3], to[3], k);
+    const aim = THREE.MathUtils.lerp(from[4], to[4], k);
+    const arrival = smoothstep(0, 7, seconds);
+    const heart = smoothstep(33, gatherStars, seconds) * (1 - smoothstep(dissolve, 76, seconds));
+    const motion = state.motionScale;
+    const focus = arrival * (1 - smoothstep(82, 87, seconds)) * Math.max(motion, heart);
+    // Allow low angles during the show, retaining the original panorama at both ends.
+    controls.maxPolarAngle = maxPolarAngle + .26 * focus;
+    const minDepth = 6.2 / (camera.aspect * Math.tan(THREE.MathUtils.degToRad(panoramaFov() / 2)));
+    const radius = Math.min(controls.maxDistance, THREE.MathUtils.lerp(distance, Math.max(distance, minDepth), heart));
+    shotPosition.setFromSphericalCoords(radius, Math.PI / 2 - pitch * motion, yaw * motion);
+    shotPosition.y += aim;
+    camera.position.lerpVectors(showOrigin, view.position, arrival).lerp(shotPosition, focus);
+    controls.target.lerpVectors(showTarget, view.target, arrival);
+    controls.target.lerp(shotPosition.set(0, aim, 0), focus);
+  }
   function updateCamera(t, dt, seeking = false) {
     if (!seeking && spell.isActive()) {
       applySpellCamera(t, dt);
@@ -3040,20 +3087,7 @@ function init() {
       camera.position.set(Math.sin(orbitA) * 16 + 7.5, 4.8 + Math.sin(t * 0.18) * 0.6, Math.cos(orbitA) * 16 + 7.5);
       controls.target.set(0, 6.2, -1.2);
     } else if (viewerOnly) {
-      // Keep the heart and helix framed head-on, then glide back to the panorama.
-      const progress = showViewer.progress;
-      const view = panoramaView();
-      const seconds = progress * 90;
-      const focus = smoothstep(13.5, gatherStars, seconds) * (1 - smoothstep(lanterns, 85.5, seconds));
-      const depth = Math.max(18, 6.2 / (camera.aspect * Math.tan(THREE.MathUtils.degToRad(panoramaFov() / 2))));
-      const arc = .45 * state.motionScale * smoothstep(27, 33, seconds) * (1 - smoothstep(33, 44, seconds));
-      const push = smoothstep(reprise, 67, seconds) * (1 - smoothstep(dissolve, lanterns, seconds));
-      const dolly = 1 + state.motionScale * (.12 * (1 - smoothstep(40, chorus, seconds)) - .05 * push);
-      const distance = Math.min(depth * dolly, controls.maxDistance);
-      front.set(distance * Math.sin(arc), 7.2, distance * Math.cos(arc));
-      const arrival = smoothstep(0, .08, progress);
-      camera.position.lerpVectors(showOrigin, view.position, arrival).lerp(front, focus);
-      controls.target.lerpVectors(showTarget, view.target, arrival).lerp(heartCenter, focus);
+      updateShowCamera(showViewer.progress * 90);
     } else if (!introFinished && !cameraTransition) {
       const progress = smoothstep(0, 1, introProgress);
       camera.position.lerpVectors(INTRO_POSITION, panoramaView().position, progress);

@@ -1,5 +1,8 @@
 import { createLyrics } from './lyrics.js';
 
+// The first sound in the supplied Đôi Lời recording starts at 10.518 s.
+const endingTrackStart = 10.45;
+
 // One clock drives both the camera and the stage cues. If audio is blocked,
 // keep the show moving and seek to the current position on the next tap.
 export function createShowViewer({ cues, onFinish }) {
@@ -7,9 +10,12 @@ export function createShowViewer({ cues, onFinish }) {
   const music = document.getElementById('show-music');
   const fullscreen = document.getElementById('show-fullscreen');
   const ending = document.getElementById('show-ending');
-  const replay = document.getElementById('show-replay');
+  const question = document.getElementById('show-question');
+  const choices = document.getElementById('show-choices');
+  const thanks = document.getElementById('show-thanks');
+  const no = document.getElementById('show-no');
   const renderLyrics = createLyrics(document.getElementById('show-lyrics'));
-  const track = __SHOW_TRACK__ ? new Audio() : null;
+  const track = __SHOW_TRACK__ || __ENDING_TRACK__ ? new Audio() : null;
   let playing = false;
   let progress = 0;
   let nextCue = 0;
@@ -19,7 +25,7 @@ export function createShowViewer({ cues, onFinish }) {
   let request = 0;
 
   function refreshMusic() {
-    music.hidden = !playing || !track || Boolean(track.error);
+    music.hidden = !playing || !track?.src || Boolean(track.error);
     if (music.hidden) return;
     const enabled = !blocked && !track.muted;
     music.setAttribute('aria-pressed', String(enabled));
@@ -38,11 +44,11 @@ export function createShowViewer({ cues, onFinish }) {
   }
 
   function playTrack(seek = true) {
-    if (!track || track.error) return;
+    if (!track?.src || track.error) return;
     const id = ++request;
     stalled = 0;
     blocked = false;
-    if (seek && track.readyState) track.currentTime = progress * duration();
+    if (seek && progress < 1 && track.readyState) track.currentTime = progress * duration();
     track.play().catch(() => {
       if (id === request) useSilentClock();
     });
@@ -52,7 +58,7 @@ export function createShowViewer({ cues, onFinish }) {
   if (track) {
     track.preload = 'auto';
     track.addEventListener('error', useSilentClock);
-    track.src = new URL('audio/' + __SHOW_TRACK__, document.baseURI).href;
+    if (__SHOW_TRACK__) track.src = new URL('audio/' + __SHOW_TRACK__, document.baseURI).href;
     music.addEventListener('click', () => {
       if (blocked) {
         track.muted = false;
@@ -80,7 +86,10 @@ export function createShowViewer({ cues, onFinish }) {
   function start() {
     if (playing) return;
     viewer.hidden = false;
-    ending.hidden = replay.hidden = true;
+    ending.hidden = true;
+    choices.hidden = thanks.hidden = true;
+    question.hidden = false;
+    no.classList.remove('dodging');
     renderLyrics(null);
     playing = true;
     nextCue = 0;
@@ -91,11 +100,50 @@ export function createShowViewer({ cues, onFinish }) {
     tick(lastTick);
   }
 
+  function revealQuestion() {
+    choices.hidden = false;
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const message = question.textContent.trim().normalize();
+    const typed = document.createTextNode('');
+    // Reserve the complete paragraph so words stay on the same lines while typing.
+    const remaining = document.createElement('span');
+    remaining.style.visibility = 'hidden';
+    remaining.textContent = message;
+    ending.setAttribute('aria-busy', 'true');
+    question.replaceChildren(typed, remaining);
+    let index = 0;
+    let next = performance.now();
+    function type(now) {
+      if (now >= next) {
+        while (index < message.length && now >= next) {
+          const char = message[index++];
+          next += /[.!?…]/.test(char) ? 340 : /[,:]/.test(char) ? 150 : 34;
+        }
+        typed.data = message.slice(0, index);
+        remaining.textContent = message.slice(index);
+        if (question.scrollHeight > question.clientHeight) {
+          const line = remaining.getClientRects()[0];
+          if (line && line.bottom > question.getBoundingClientRect().bottom) {
+            question.scrollTop += question.clientHeight * .7;
+          }
+        }
+      }
+      if (index < message.length) requestAnimationFrame(type);
+      else {
+        remaining.remove();
+        ending.removeAttribute('aria-busy');
+      }
+    }
+    requestAnimationFrame(type);
+  }
+
   function tick(now) {
-    if (!playing || document.hidden) return;
+    if (!playing || progress >= 1 || document.hidden) return;
     const dt = Math.max(0, now - lastTick) / 1000;
     lastTick = now;
-    if (track && !blocked && !track.error) {
+    const hasAudio = track?.src && !blocked && !track.error;
+    if (hasAudio) {
       const position = track.ended ? 1 : track.currentTime / duration();
       stalled = position > progress ? 0 : stalled + dt;
       progress = Math.max(progress, position);
@@ -109,21 +157,49 @@ export function createShowViewer({ cues, onFinish }) {
       viewer.dataset.stage = String(Math.round(at * 100));
       run();
     }
-    const hasAudio = track && !blocked && !track.error;
     // The final two lines run past the old 95% greeting cue.
-    ending.hidden = progress < (hasAudio ? 1 : .95);
+    if (ending.hidden && progress >= (hasAudio ? 1 : .95)) {
+      ending.hidden = false;
+      revealQuestion();
+    }
     renderLyrics(hasAudio && ending.hidden ? track.currentTime : null);
     if (progress >= 1) {
-      playing = false;
       request++;
       track?.pause();
-      refreshMusic();
-      replay.hidden = false;
       onFinish();
+      if (__ENDING_TRACK__) {
+        // Reuse the unlocked player and its mute setting. The visual clock stays at 100%.
+        track.src = new URL('audio/' + __ENDING_TRACK__, document.baseURI).href;
+        track.currentTime = endingTrackStart;
+        track.addEventListener('ended', stopMusic, { once: true });
+        playTrack(false);
+      } else {
+        stopMusic();
+      }
     }
   }
 
-  replay.addEventListener('click', start);
+  function stopMusic() {
+    playing = false;
+    refreshMusic();
+  }
+
+  document.getElementById('show-yes').addEventListener('click', () => {
+    question.hidden = choices.hidden = true;
+    thanks.hidden = false;
+  });
+
+  function dodge() {
+    const rect = no.getBoundingClientRect();
+    const moveRight = rect.left + rect.width / 2 < innerWidth / 2;
+    no.classList.add('dodging');
+    no.style.left = moveRight ? 'calc(100% - 128px)' : '20px';
+    const room = Math.max(0, question.getBoundingClientRect().top - 150);
+    no.style.bottom = `calc(100dvh - ${132 + Math.random() * room}px)`;
+  }
+  no.addEventListener('pointerenter', dodge);
+  no.addEventListener('click', dodge);
+  window.addEventListener('resize', () => no.classList.remove('dodging'));
   document.addEventListener('visibilitychange', () => {
     if (!playing) return;
     lastTick = performance.now();

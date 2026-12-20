@@ -98,7 +98,7 @@
               </svg>
             </div>
             <div class="envelope-address">
-              <strong>Gửi người thương</strong>
+              <strong>Gửi Đào Lê</strong>
               <span>Chạm dấu sáp · Có một lá thư dành riêng cho bạn</span>
             </div>
           </div>
@@ -131,24 +131,25 @@
             <svg class="letter-corner-svg br" viewBox="0 0 36 36" aria-hidden="true"><path d="M2 34V6a4 4 0 0 1 4-4h28M2 14h10V2M12 12l7 7"/></svg>
             <div class="letter-crest" aria-hidden="true"><i></i><span>✦</span><i></i></div>
             <p class="letter-kicker">FOR MY DEAREST · CHRISTMAS 2026</p>
-            <h2 id="letter-heading">Giáng sinh an lành</h2>
+            <h2 id="letter-heading">Giáng sinh an lành 🎄</h2>
             <svg class="letter-flourish" viewBox="0 0 240 18" aria-hidden="true"><path d="M6 11 C46 2 78 16 120 9 S196 2 234 10"/><path d="M112 9 l8 -6 l8 6 l-8 6 Z"/></svg>
-            <p class="letter-salutation">Gửi tình yêu của mình,</p>
+            <p class="letter-salutation">Gửi em,</p>
             <div class="letter-body">
-              <p>Lại đến Giáng sinh rồi. Năm nay mình muốn ngồi xuống, viết cho cậu một lá thư thật đàng hoàng.</p>
-              <p>Cảm ơn cậu vì luôn bên mình. Mình mê nụ cười của cậu, mê cả dáng vẻ chăm chú khi cậu làm việc. Ngay cả lúc ngơ ngơ, cậu cũng đáng yêu vô cùng.</p>
-              <p>Cậu luôn dịu dàng với mọi người. Lần này đến lượt mình gom hết tuyết, ánh sao và pháo hoa mùa đông để tặng cậu.</p>
-              <p>Suốt năm qua, dù bận rộn hay mệt mỏi đến đâu, cứ nghĩ đến cậu là mình thấy mọi thứ đều xứng đáng. Mình muốn cùng cậu đón tất cả những mùa đông sau này.</p>
-              <p class="letter-love-line">Giáng sinh an lành nhé, người mình thương nhất.</p>
+              <p>Anh đã suy nghĩ khá lâu xem Giáng sinh năm nay nên tặng em món quà gì. Nghĩ tới nghĩ lui, cuối cùng anh quyết định tự tay làm một thứ mà chắc là ngoài em ra, chẳng có ai khác được nhận đâu =)))</p>
+              <p>Cảm ơn em vì đã xuất hiện trong năm nay của anh. Có lẽ em chẳng biết đâu, nhưng đôi khi chỉ một tin nhắn, một câu chuyện vu vơ hay một nụ cười của em cũng đủ khiến một ngày bình thường của anh trở nên đặc biệt hơn một chút.</p>
+              <p>Anh mong em luôn được làm những điều mình thích, gặp những người thật tử tế và có thật nhiều lý do để mỉm cười. Những ngày không vui thì cũng đừng cố gắng mạnh mẽ quá nhée.</p>
+              <p>À, còn một điều nữa …</p>
+              <p><strong>Thôi, để dành đến cuối vậy.</strong></p>
+              <p class="letter-love-line">Giáng sinh an lành nhée, daolechomchom.</p>
             </div>
             <div class="letter-sign">
-              <span>Mãi yêu cậu</span>
+              <span>— Anh.</span>
               <small>2026 · Đêm Giáng sinh</small>
             </div>
             <div class="letter-actions">
               <button id="letter-enter" class="letter-enter" type="button">
-                <span>Cùng mình bước vào</span>
-                <b aria-hidden="true">✦</b>
+                <span>Xem anh đã chuẩn bị gì nào</span>
+                <b aria-hidden="true">✨</b>
               </button>
             </div>
           </div>
@@ -169,8 +170,19 @@
       </div>
       <p id="show-lyrics" lang="en" hidden><span></span></p>
       <section id="show-ending" aria-live="polite" hidden>
-        <p>Giáng sinh an lành nhé,<br>người mình thương nhất ❤️</p>
-        <button id="show-replay" type="button" hidden>↻ &nbsp; Xem lại</button>
+        <p id="show-question">  Người ta có câu: "Thành tâm thành ý thành tình, thành tri kỷ trước rồi mình thành đôi". Anh đã mang lòng thích em từ xuân, hạ, thu rồi sang đông, trọn vẹn bốn mùa. Hôm nay, anh xin phép em cho anh được đồng hành, chia sẻ niềm vui, nỗi buồn của em, cùng em làm những điều vô tri(chắc là thế nhỉ =))). Nói chung là, anh mong những dự định của em sau này, sẽ có anh trong đó ^^ </p>
+        <div id="show-choices" hidden>
+          <div class="squirrel-cheer">
+            <img src="./ui/squirrel.svg" alt="Sóc đeo kính ôm hạt dẻ chờ câu trả lời" fetchpriority="low">
+            <span class="cheer-call"><span>Đồng ý đi!</span> <span>Đồng ý đi!</span></span>
+          </div>
+          <button id="show-yes" type="button">Đồng ý</button>
+          <button id="show-no" type="button">Từ chối</button>
+        </div>
+        <figure id="show-thanks" hidden>
+          <img src="./ui/squirrel.svg#happy" alt="Sóc cười tít mắt giơ bảng" fetchpriority="low">
+          <figcaption>Đồng ý rùi nhenn, zị thì xuống nhà thơm anh cái nhée =)))</figcaption>
+        </figure>
       </section>
     </div>
 
