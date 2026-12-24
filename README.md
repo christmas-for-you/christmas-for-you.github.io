@@ -103,6 +103,23 @@ Nếu đã có mã nguồn, chỉ cần chạy hai lệnh cuối trong thư mụ
 
 Để tạo và xem thử bản triển khai, chạy `npm run build` rồi `npm run preview`.
 
+### Deploy lên GitHub Pages
+
+Workflow tại `.github/workflows/deploy.yml` dùng Node.js 22, chạy `npm ci`, build Vite với base `/christmas-for-you/` rồi deploy thư mục `dist` lên GitHub Pages. Workflow tự chạy khi push vào `main`, hoặc chạy thủ công trong tab **Actions → Deploy to GitHub Pages → Run workflow**.
+
+1. Đưa mã nguồn và workflow lên nhánh `main` của repository <https://github.com/christmas-for-you/christmas-for-you>.
+2. Trong repository đích, vào **Settings → Pages → Build and deployment → Source**, chọn **GitHub Actions**.
+3. Push vào `main` hoặc chạy workflow thủ công. Khi deploy thành công, mở <https://christmas-for-you.github.io/christmas-for-you/>.
+
+Workflow chạy ngay trong repository đích và dùng `GITHUB_TOKEN` có sẵn, không cần tạo PAT. Nếu đang dùng bản clone có remote khác, có thể thêm remote riêng rồi push (không dùng force):
+
+```bash
+git remote add christmas https://github.com/christmas-for-you/christmas-for-you.git
+git push christmas main
+```
+
+Hãy commit các thay đổi trước khi push. Nếu repository đích đã có lịch sử riêng, cần đồng bộ lịch sử trước khi push.
+
 ### Truy cập qua mạng LAN
 
 - Trên Windows, `khoi-dong-lan-Windows-admin.bat` chạy với quyền quản trị sẽ mở cổng TCP 5173 và 4173 trên tường lửa. Quy tắc vẫn tồn tại sau khi tắt ứng dụng.
