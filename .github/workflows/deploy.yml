@@ -30,7 +30,7 @@ jobs:
         run: npm ci
 
       - name: Build for GitHub Pages
-        run: npm run build -- --base=/christmas-for-you/
+        run: npm run build -- --base=/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v5

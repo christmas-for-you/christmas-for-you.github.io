@@ -105,16 +105,16 @@ Nếu đã có mã nguồn, chỉ cần chạy hai lệnh cuối trong thư mụ
 
 ### Deploy lên GitHub Pages
 
-Workflow tại `.github/workflows/deploy.yml` dùng Node.js 22, chạy `npm ci`, build Vite với base `/christmas-for-you/` rồi deploy thư mục `dist` lên GitHub Pages. Workflow tự chạy khi push vào `main`, hoặc chạy thủ công trong tab **Actions → Deploy to GitHub Pages → Run workflow**.
+Workflow tại `.github/workflows/deploy.yml` dùng Node.js 22, chạy `npm ci`, build Vite với base `/` rồi deploy thư mục `dist` lên GitHub Pages. Workflow tự chạy khi push vào `main`, hoặc chạy thủ công trong tab **Actions → Deploy to GitHub Pages → Run workflow**.
 
-1. Đưa mã nguồn và workflow lên nhánh `main` của repository <https://github.com/christmas-for-you/christmas-for-you>.
+1. Đưa mã nguồn và workflow lên nhánh `main` của repository <https://github.com/christmas-for-you/christmas-for-you.github.io>.
 2. Trong repository đích, vào **Settings → Pages → Build and deployment → Source**, chọn **GitHub Actions**.
-3. Push vào `main` hoặc chạy workflow thủ công. Khi deploy thành công, mở <https://christmas-for-you.github.io/christmas-for-you/>.
+3. Push vào `main` hoặc chạy workflow thủ công. Khi deploy thành công, mở <https://christmas-for-you.github.io/>.
 
 Workflow chạy ngay trong repository đích và dùng `GITHUB_TOKEN` có sẵn, không cần tạo PAT. Nếu đang dùng bản clone có remote khác, có thể thêm remote riêng rồi push (không dùng force):
 
 ```bash
-git remote add christmas https://github.com/christmas-for-you/christmas-for-you.git
+git remote add christmas https://github.com/christmas-for-you/christmas-for-you.github.io.git
 git push christmas main
 ```
 
